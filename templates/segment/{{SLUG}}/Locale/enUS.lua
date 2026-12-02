@@ -4,7 +4,7 @@ local L = {}
 {{GLOBAL}}.L = L
 
 L.ADDON_NAME = "{{TITLE}}"
-L.CHAT_PREFIX = "|cff33ff99PvP Bracket|r: "
+L.CHAT_PREFIX = "|cff33ff99PvP Brackets|r: "
 L.SEGMENT_TITLE = "{{TITLE}}"
 L.SEGMENT_REGISTERED = "Registered segment %d-%d."
 L.CORE_MISSING = "bracket-core is not loaded; segment %d-%d was not registered."

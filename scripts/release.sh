@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run unit tests, then package PvP Bracket Core with BigWigs .release/release.sh (CurseForge uploads via the GitHub tag webhook).
+# Run unit tests, then package PvP Brackets Core with BigWigs .release/release.sh (CurseForge uploads via the GitHub tag webhook).
 #
 # Usage:
 #   ./scripts/release.sh --dry-run

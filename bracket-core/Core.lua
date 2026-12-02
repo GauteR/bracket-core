@@ -5,7 +5,7 @@ local Core = BracketCore
 
 local function Print(message)
   if DEFAULT_CHAT_FRAME then
-    local prefix = (Core.L and Core.L.CHAT_PREFIX) or "PvP Bracket: "
+    local prefix = (Core.L and Core.L.CHAT_PREFIX) or "PvP Brackets: "
     DEFAULT_CHAT_FRAME:AddMessage(prefix .. message)
   end
 end

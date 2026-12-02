@@ -1,6 +1,6 @@
 # Releasing {{TITLE}}
 
-`{{SLUG}}` is one module of the **PvP Bracket** addon. Treat PvP Bracket as a single addon in user-facing text; it is published as separate CurseForge projects (one per module) so that each project can have its own GitHub webhook.
+`{{SLUG}}` is one module of the **PvP Brackets** addon. Treat PvP Brackets as a single addon in user-facing text; it is published as separate CurseForge projects (one per module) so that each project can have its own GitHub webhook.
 
 Local packaging uses [BigWigsMods/packager](https://github.com/BigWigsMods/packager) (`.release/release.sh`, pinned **v2.7.0**). CurseForge packaging and upload happen from the pushed release tag through the CurseForge GitHub webhook. The scripts never upload to CurseForge and hold no token.
 

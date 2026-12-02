@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: {{TITLE}}
-## Notes: PvP Bracket module for levels {{MIN}}-{{MAX}}: gear, to-do and shopping planning.
+## Notes: PvP Brackets module for levels {{MIN}}-{{MAX}}: gear, to-do and shopping planning.
 ## Author: GauteR
 ## Version: @project-version@
 ## DefaultState: enabled

@@ -1,6 +1,6 @@
 # Legacy talent point system (placeholder)
 
-Goal: let a player's talent choices from the legacy point system be **read** from the character and/or **added** in the PvP Bracket UI, so plans, to-do and shopping lists can take talents into account.
+Goal: let a player's talent choices from the legacy point system be **read** from the character and/or **added** in the PvP Brackets UI, so plans, to-do and shopping lists can take talents into account.
 
 ## Current state
 

@@ -1,8 +1,8 @@
-# PvP Bracket Core
+# PvP Brackets Core
 
-Core of **PvP Bracket** for **World of Warcraft: Forever**.
+Core of **PvP Brackets** for **World of Warcraft: Forever**.
 
-PvP Bracket is one addon for planning your PvP career one level segment (bracket) at a time: pick gear, then get a to-do and shopping list based on your character, racials and talents. It ships as this core plus one module per level segment, so you only install the brackets you play. Every module depends on `bracket-core`.
+PvP Brackets is one addon for planning your PvP career one level segment (bracket) at a time: pick gear, then get a to-do and shopping list based on your character, racials and talents. It ships as this core plus one module per level segment, so you only install the brackets you play. Every module depends on `bracket-core`.
 
 | | |
 | --- | --- |
@@ -16,16 +16,16 @@ PvP Bracket is one addon for planning your PvP career one level segment (bracket
 | Module | Levels | Repo / addon folder |
 | --- | --- | --- |
 | Core | 10-59 | `bracket-core` |
-| PvP Bracket 10-14 | 10-14 | `bracket-14` |
-| PvP Bracket 15-19 | 15-19 | `bracket-19` |
-| PvP Bracket 20-24 | 20-24 | `bracket-24` |
-| PvP Bracket 25-29 | 25-29 | `bracket-29` |
-| PvP Bracket 30-34 | 30-34 | `bracket-34` |
-| PvP Bracket 35-39 | 35-39 | `bracket-39` |
-| PvP Bracket 40-44 | 40-44 | `bracket-44` |
-| PvP Bracket 45-49 | 45-49 | `bracket-49` |
-| PvP Bracket 50-54 | 50-54 | `bracket-54` |
-| PvP Bracket 55-59 | 55-59 | `bracket-59` |
+| PvP Brackets 10-14 | 10-14 | `bracket-14` |
+| PvP Brackets 15-19 | 15-19 | `bracket-19` |
+| PvP Brackets 20-24 | 20-24 | `bracket-24` |
+| PvP Brackets 25-29 | 25-29 | `bracket-29` |
+| PvP Brackets 30-34 | 30-34 | `bracket-34` |
+| PvP Brackets 35-39 | 35-39 | `bracket-39` |
+| PvP Brackets 40-44 | 40-44 | `bracket-44` |
+| PvP Brackets 45-49 | 45-49 | `bracket-49` |
+| PvP Brackets 50-54 | 50-54 | `bracket-54` |
+| PvP Brackets 55-59 | 55-59 | `bracket-59` |
 
 Each module is its own repo and its own CurseForge project (one GitHub webhook per project), but is documented to users as part of one addon. Details: [`docs/SEGMENTS.md`](docs/SEGMENTS.md).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create a new PvP Bracket level-segment repo (bracket-<MAX>) from bracket-core/templates.
+# Create a new PvP Brackets level-segment repo (bracket-<MAX>) from bracket-core/templates.
 #
 # Usage:
 #   ./scripts/new-segment.sh MIN MAX [--out DIR] [--no-git] [--no-commit]

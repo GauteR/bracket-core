@@ -1,13 +1,13 @@
 # {{TITLE}}
 
-Level **{{MIN}}-{{MAX}}** module of **PvP Bracket** for **World of Warcraft: Forever**.
+Level **{{MIN}}-{{MAX}}** module of **PvP Brackets** for **World of Warcraft: Forever**.
 
-PvP Bracket is one addon for planning your PvP career one level segment at a time: pick gear, then get a to-do and shopping list based on your character, racials and talents. It is distributed as a core addon plus one module per segment so you only install the brackets you play. This module holds the content for levels {{MIN}}-{{MAX}}.
+PvP Brackets is one addon for planning your PvP career one level segment at a time: pick gear, then get a to-do and shopping list based on your character, racials and talents. It is distributed as a core addon plus one module per segment so you only install the brackets you play. This module holds the content for levels {{MIN}}-{{MAX}}.
 
 | | |
 | --- | --- |
 | Interface | `16001` (Forever / build line 1.60.x) |
-| Requires | `bracket-core` (the PvP Bracket core addon) |
+| Requires | `bracket-core` (the PvP Brackets core addon) |
 | Slash command | `/bracket` (provided by the core) |
 | Language | English |
 | Version | From git tag via `@project-version@` in TOC (see [`docs/RELEASE.md`](docs/RELEASE.md)) |

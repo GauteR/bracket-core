@@ -3,8 +3,8 @@ BracketCore = BracketCore or {}
 local L = {}
 BracketCore.L = L
 
-L.ADDON_NAME = "PvP Bracket"
-L.CHAT_PREFIX = "|cff33ff99PvP Bracket|r: "
+L.ADDON_NAME = "PvP Brackets"
+L.CHAT_PREFIX = "|cff33ff99PvP Brackets|r: "
 
 L.STATUS_HEADER = "Core %s"
 L.STATUS_NO_SEGMENTS = "No bracket modules loaded. Install a bracket-NN module (for example bracket-14)."

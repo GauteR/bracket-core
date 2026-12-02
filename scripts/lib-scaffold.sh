@@ -17,7 +17,7 @@ DEFAULT_ADDONS_DIR="$(cd "$CORE_REPO_ROOT/.." && pwd)"
 #   set_segment_vars MIN MAX
 set_core_vars() {
   SLUG="bracket-core"
-  TITLE="PvP Bracket Core"
+  TITLE="PvP Brackets Core"
   ENVVAR="BRACKET_CORE"
   GLOBAL="BracketCore"
   GLOBALS='"BracketCore",'
@@ -30,7 +30,7 @@ set_segment_vars() {
   MIN="$1"
   MAX="$2"
   SLUG="bracket-${MAX}"
-  TITLE="PvP Bracket ${MIN}-${MAX}"
+  TITLE="PvP Brackets ${MIN}-${MAX}"
   ENVVAR="BRACKET_${MAX}"
   GLOBAL="Bracket${MAX}"
   # \n is expanded by GNU sed in the replacement text.

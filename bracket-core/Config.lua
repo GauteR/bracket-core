@@ -1,4 +1,4 @@
--- Feature flags and shared settings for PvP Bracket Core (WoW Forever).
+-- Feature flags and shared settings for PvP Brackets Core (WoW Forever).
 BracketCore = BracketCore or {}
 
 BracketCore.Config = {

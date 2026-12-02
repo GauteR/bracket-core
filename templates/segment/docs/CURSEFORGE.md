@@ -11,11 +11,11 @@
 
 # {{TITLE}}
 
-Level **{{MIN}}-{{MAX}}** module of **PvP Bracket** for **World of Warcraft: Forever**.
+Level **{{MIN}}-{{MAX}}** module of **PvP Brackets** for **World of Warcraft: Forever**.
 
-PvP Bracket helps you plan your PvP career one level segment at a time: choose gear, then get a to-do and shopping list based on your character, racials and talents. This module covers levels {{MIN}}-{{MAX}}.
+PvP Brackets helps you plan your PvP career one level segment at a time: choose gear, then get a to-do and shopping list based on your character, racials and talents. This module covers levels {{MIN}}-{{MAX}}.
 
-**Requires the PvP Bracket core addon (`bracket-core`).**
+**Requires the PvP Brackets core addon (`bracket-core`).**
 
 ## Status
 

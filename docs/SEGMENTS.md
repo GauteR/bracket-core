@@ -1,6 +1,6 @@
 # Segments and module layout
 
-PvP Bracket is **one addon** for users, delivered as several addon folders. Each folder is its own git repo and its own CurseForge project, because a CurseForge GitHub webhook is configured per repository/project and that is simpler than packaging many addons from one repo.
+PvP Brackets is **one addon** for users, delivered as several addon folders. Each folder is its own git repo and its own CurseForge project, because a CurseForge GitHub webhook is configured per repository/project and that is simpler than packaging many addons from one repo.
 
 ## Modules
 
@@ -18,7 +18,7 @@ PvP Bracket is **one addon** for users, delivered as several addon folders. Each
 | `bracket-54` | 50-54 | `Bracket54` | `bracket-core` |
 | `bracket-59` | 55-59 | `Bracket59` | `bracket-core` |
 
-Naming: the slug is `bracket-<MAX level>`; the segment id is the same number as a string (`"14"`). Display titles read `PvP Bracket 10-14`. The core's title is `PvP Bracket Core`.
+Naming: the slug is `bracket-<MAX level>`; the segment id is the same number as a string (`"14"`). Display titles read `PvP Brackets 10-14`. The core's title is `PvP Brackets Core`.
 
 ## How inheritance works
 

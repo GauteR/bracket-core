@@ -1,4 +1,4 @@
--- Pure Lua tests for the PvP Bracket segment registry and status output.
+-- Pure Lua tests for the PvP Brackets segment registry and status output.
 -- Run: lua tests/test_segment_registry.lua
 
 local root = arg[0]:match("^(.*)[/\\]") or "."

@@ -1,6 +1,6 @@
 ## Interface: 16001
-## Title: PvP Bracket Core
-## Notes: PvP Bracket core: plan your PvP career per level segment. Required by the bracket-NN modules.
+## Title: PvP Brackets Core
+## Notes: PvP Brackets core: plan your PvP career per level segment. Required by the bracket-NN modules.
 ## Author: GauteR
 ## Version: @project-version@
 ## DefaultState: enabled
