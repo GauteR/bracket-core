@@ -15,20 +15,20 @@
 
 PvP Brackets is one addon made of this core plus one module per level segment. Install the core and the brackets you play:
 
-| Module | Levels |
-| --- | --- |
-| PvP Brackets 10-14 | 10-14 |
-| PvP Brackets 15-19 | 15-19 |
-| PvP Brackets 20-24 | 20-24 |
-| PvP Brackets 25-29 | 25-29 |
-| PvP Brackets 30-34 | 30-34 |
-| PvP Brackets 35-39 | 35-39 |
-| PvP Brackets 40-44 | 40-44 |
-| PvP Brackets 45-49 | 45-49 |
-| PvP Brackets 50-54 | 50-54 |
-| PvP Brackets 55-59 | 55-59 |
+Submodules:
 
-## Status
+- PvP Brackets 10-14
+- PvP Brackets 15-19
+- PvP Brackets 20-24
+- PvP Brackets 25-29
+- PvP Brackets 30-34
+- PvP Brackets 35-39
+- PvP Brackets 40-44
+- PvP Brackets 45-49
+- PvP Brackets 50-54
+- PvP Brackets 55-59
+
+# Status
 
 Early scaffold. `/bracket` lists the installed modules and the one covering your level. Planning features and the legacy talent point import are coming.
 

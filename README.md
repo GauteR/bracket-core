@@ -59,4 +59,4 @@ Gear, to-do and shopping planning, and any UI, are not implemented yet.
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE).
+All rights reserved, see [`LICENSE`](LICENSE).

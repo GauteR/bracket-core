@@ -36,4 +36,4 @@ Scaffold only: the module registers its level range with the core. Gear, to-do a
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE).
+All rights reserved, see [`LICENSE`](LICENSE).
