@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime": {
+    "version": "Lua 5.1",
+    "builtin": {
+      "basic": "default",
+      "bit": "default",
+      "bit32": "default",
+      "coroutine": "default",
+      "debug": "default",
+      "io": "default",
+      "math": "default",
+      "os": "default",
+      "package": "default",
+      "string": "default",
+      "table": "default",
+      "utf8": "default"
+    }
+  },
+  "diagnostics": {
+    "globals": [
+      "BracketCore",
+      "DEFAULT_CHAT_FRAME",
+      "UnitLevel",
+      "UnitClass",
+      "UnitRace",
+      "UnitFactionGroup",
+      "InCombatLockdown",
+      "GetTime",
+      "CreateFrame",
+      "UIParent",
+      "UISpecialFrames",
+      "tinsert",
+      "SlashCmdList",
+      "SLASH_BRACKET_CORE1",
+      "Settings",
+      "SettingsPanel",
+      "C_AddOns",
+      "GetAddOnMetadata"
+    ]
+  },
+
+  "workspace": {
+    "checkThirdParty": false
+  }
+}

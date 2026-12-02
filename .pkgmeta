@@ -1,0 +1,21 @@
+# Repo root is the VCS checkout; addon files live under bracket-core/.
+package-as: bracket-core
+
+move-folders:
+  bracket-core/bracket-core: bracket-core
+
+# CurseForge GitHub webhook reads CHANGELOG.md from repo root; packager uses it for upload notes.
+manual-changelog: CHANGELOG.md
+
+ignore:
+  - docs
+  - tests
+  - reports
+  - scripts
+  - templates
+  - README.md
+  - .luarc.json
+  - .github
+  - CHANGELOG.md
+
+enable-nolib-creation: no

@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: {{TITLE}}
+## Notes: PvP Bracket module for levels {{MIN}}-{{MAX}}: gear, to-do and shopping planning.
+## Author: GauteR
+## Version: @project-version@
+## DefaultState: enabled
+## Dependencies: bracket-core
+
+Config.lua
+Locale/enUS.lua
+Data/Segment.lua
+Core.lua

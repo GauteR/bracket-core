@@ -1,0 +1,14 @@
+reports/
+
+# BigWigs packager working directory (keep release.sh tracked)
+.release/*
+!.release/release.sh
+
+# Local zip artifacts
+*.zip
+
+# Machine-specific Forever AddOns path for scripts/publish-local
+scripts/forever-addons.path
+
+# Local git worktrees
+.worktree/
