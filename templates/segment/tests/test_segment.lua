@@ -26,24 +26,24 @@ assert_eq(Addon.Segment.minLevel, Addon.Config.MIN_LEVEL, "segment min matches C
 assert_eq(Addon.Segment.maxLevel, Addon.Config.MAX_LEVEL, "segment max matches Config")
 assert_eq(Addon.Segment.addon, "{{SLUG}}", "segment addon name")
 assert_eq(type(Addon.Segment.gear), "table", "gear table present")
-assert_eq(Addon:T("SEGMENT_REGISTERED", 1, 2), "Registered segment 1-2.", "T() formats")
+assert_eq(Addon.Segment.title, "{{TITLE}}", "segment title comes from Locale")
+assert_eq(Addon:T("MISSING_KEY"), "MISSING_KEY", "T() returns the key when missing")
 
--- Registration against a fake core.
-local registered
+-- Registration against a fake core (RegisterModule owns the ENABLED check).
+local registeredModule
 BracketCore = {
-  RegisterSegment = function(_, def)
-    registered = def
+  RegisterModule = function(_, addon)
+    registeredModule = addon
     return true
   end,
 }
 dofile(base .. "Core.lua")
-assert_eq(registered, Addon.Segment, "Core.lua registers segment with bracket-core")
+assert_eq(registeredModule, Addon, "Core.lua registers the module with bracket-core")
+assert_eq(Addon:Register(), true, "Register() returns the core result")
 
--- Disabled module does not register.
-registered = nil
-Addon.Config.ENABLED = false
-assert_eq(Addon:Register(), false, "disabled module does not register")
-assert_eq(registered, nil, "nothing registered while disabled")
+-- Without the core, Register() fails quietly.
+BracketCore = nil
+assert_eq(Addon:Register(), false, "Register() is false when bracket-core is missing")
 
 if failures > 0 then
   print(string.format("%d test(s) failed", failures))

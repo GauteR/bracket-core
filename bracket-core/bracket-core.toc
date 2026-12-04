@@ -8,6 +8,11 @@
 
 Config.lua
 Locale/enUS.lua
+Shared.lua
+Events.lua
+GameAPI.lua
+Model.lua
 Segment.lua
+Planner.lua
 Talents.lua
 Core.lua

@@ -4,7 +4,7 @@
 {{GLOBAL}}.Segment = {
   id = "{{SEGID}}",
   addon = "{{SLUG}}",
-  title = "{{TITLE}}",
+  title = {{GLOBAL}}:T("SEGMENT_TITLE"),
   minLevel = {{MIN}},
   maxLevel = {{MAX}},
   -- Planned content (empty in the scaffold).

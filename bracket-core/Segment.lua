@@ -28,6 +28,15 @@ function Core:RegisterSegment(def)
   if def.minLevel < (config.MIN_LEVEL or 1) or def.maxLevel > (config.MAX_LEVEL or 60) then
     return false, self:T("ERR_OUT_OF_RANGE")
   end
+  if config.ENABLED == false then
+    return false, self:T("ERR_DISABLED")
+  end
+  if self.Model then
+    local ok, err = self.Model.Validate(def)
+    if not ok then
+      return false, err
+    end
+  end
   for _, existing in ipairs(segments) do
     if existing.id == def.id then
       return false, self:T("ERR_DUPLICATE_ID", def.id)
@@ -38,6 +47,9 @@ function Core:RegisterSegment(def)
   end
   segments[#segments + 1] = def
   sortSegments()
+  if self.Fire then
+    self:Fire("SEGMENT_REGISTERED", def)
+  end
   return true
 end
 
