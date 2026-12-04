@@ -24,11 +24,13 @@ Naming: the slug is `bracket-<MAX level>`; the segment id is the same number as 
 
 - A module's TOC has `## Dependencies: bracket-core`, so the client loads the core first and refuses to load a module without it.
 - A module's `Data/Segment.lua` defines `<Global>.Segment = { id, addon, title, minLevel, maxLevel, gear, todo, shopping }`.
-- A module's `Core.lua` calls `BracketCore:RegisterSegment(<Global>.Segment)` when the module's `Config.ENABLED` is true.
-- The registry (`bracket-core/Segment.lua`) rejects invalid levels, levels outside `Config.MIN_LEVEL`..`MAX_LEVEL`, duplicate ids and overlapping ranges.
+- A module's `Core.lua` calls `BracketCore:RegisterModule(<Global>)`. The core skips a module whose `Config.ENABLED` is false and prints registration errors.
+- The registry (`bracket-core/Segment.lua`) rejects invalid levels, levels outside `Config.MIN_LEVEL`..`MAX_LEVEL`, duplicate ids, overlapping ranges and invalid content lists (`Model.lua`).
 - The core owns the slash command `/bracket`. Modules add none.
 
-Shared behaviour (planner, shopping list, talents, UI) is meant to live in the core and read the registered segment tables. Modules only carry segment content.
+All logic and shared data (registry, planner, game-state adapter, events) live in the core; see [API.md](API.md). Modules carry segment content and act as front-ends: their own UI and Options call the core API. Core offers no UI widgets and persists nothing; progress is derived from game state.
+
+A module built against `RegisterModule` needs a core that has it. Release the core first.
 
 ## Adding a segment
 

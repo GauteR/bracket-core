@@ -2,8 +2,12 @@
 BracketCore = BracketCore or {}
 
 BracketCore.Config = {
-  -- Set to false to disable the slash command without removing the addon.
+  -- Set to false to disable the slash command, segment registration and planner.
   ENABLED = true,
+  -- Planner back-end: filtered gear/todo/shopping lists and progress derived from game state.
+  PLANNER_ENABLED = true,
+  -- Client event frame (level up, equipment, bags, quests) that fires core callbacks.
+  EVENTS_ENABLED = true,
   -- Legacy talent point system: read / add talents (stub, not implemented yet).
   TALENTS_ENABLED = false,
   ADDON_NAME = "bracket-core",

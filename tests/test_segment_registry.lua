@@ -15,11 +15,12 @@ local function assert_eq(actual, expected, message)
 end
 
 SlashCmdList = {}
-dofile(base .. "Config.lua")
-dofile(base .. "Locale/enUS.lua")
-dofile(base .. "Segment.lua")
-dofile(base .. "Talents.lua")
-dofile(base .. "Core.lua")
+for _, file in ipairs({
+  "Config.lua", "Locale/enUS.lua", "Shared.lua", "Events.lua", "GameAPI.lua",
+  "Model.lua", "Segment.lua", "Planner.lua", "Talents.lua", "Core.lua",
+}) do
+  dofile(base .. file)
+end
 
 local Core = BracketCore
 
