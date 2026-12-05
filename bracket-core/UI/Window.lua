@@ -134,6 +134,9 @@ local function refreshInstance(self)
     row.value:SetText(Window.FormatValue(row.field, context[row.field]))
   end
 
+  if not self.summaryValues.progress then
+    return
+  end
   local summary = Core.Planner.GetSummary()
   if not summary then
     for _, value in pairs(self.summaryValues) do
@@ -159,11 +162,13 @@ function Window:RefreshAll(onlyVisible)
 end
 
 --- Mount a new set of planner controls in parent, starting at y (negative offset from the top).
---- opts.readOnly = true shows the chosen values and the summary without any controls.
+--- opts.readOnly = true shows the chosen values (and the summary) without any controls.
+--- opts.summary = false leaves out the progress summary section (default: shown).
 --- Returns the instance (with `:Refresh()` and `.parent`) and the next free y. The host should call
 --- instance:Refresh() when it is shown; hidden hosts are skipped by the automatic refresh.
 function Window.Create(parent, y, opts)
   local readOnly = opts and opts.readOnly == true
+  local showSummary = not (opts and opts.summary == false)
   local instance = { rows = {}, summaryValues = {}, parent = parent, Refresh = refreshInstance }
 
   y = addSectionHeader(parent, Core:T("OPTIONS_SECTION_PLAN"), y)
@@ -188,18 +193,20 @@ function Window.Create(parent, y, opts)
     y = y - 40
   end
 
-  y = addSectionHeader(parent, Core:T("OPTIONS_SECTION_SUMMARY"), y)
-  instance.summaryValues.progress, y = addStatusRow(parent, Core:T("OPTIONS_ROW_PROGRESS"), y)
-  instance.summaryValues.gear, y = addStatusRow(parent, Core:T("OPTIONS_ROW_GEAR"), y)
-  instance.summaryValues.todo, y = addStatusRow(parent, Core:T("OPTIONS_ROW_TODO"), y)
-  instance.summaryValues.shopping, y = addStatusRow(parent, Core:T("OPTIONS_ROW_SHOPPING"), y)
+  if showSummary then
+    y = addSectionHeader(parent, Core:T("OPTIONS_SECTION_SUMMARY"), y)
+    instance.summaryValues.progress, y = addStatusRow(parent, Core:T("OPTIONS_ROW_PROGRESS"), y)
+    instance.summaryValues.gear, y = addStatusRow(parent, Core:T("OPTIONS_ROW_GEAR"), y)
+    instance.summaryValues.todo, y = addStatusRow(parent, Core:T("OPTIONS_ROW_TODO"), y)
+    instance.summaryValues.shopping, y = addStatusRow(parent, Core:T("OPTIONS_ROW_SHOPPING"), y)
 
-  instance.note = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  instance.note:SetPoint("TOPLEFT", 24, y - 4)
-  instance.note:SetWidth(Window.CONTENT_WIDTH - 48)
-  instance.note:SetJustifyH("LEFT")
-  instance.note:SetWordWrap(true)
-  y = y - 40
+    instance.note = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    instance.note:SetPoint("TOPLEFT", 24, y - 4)
+    instance.note:SetWidth(Window.CONTENT_WIDTH - 48)
+    instance.note:SetJustifyH("LEFT")
+    instance.note:SetWordWrap(true)
+    y = y - 40
+  end
 
   instances[#instances + 1] = instance
   instance:Refresh()

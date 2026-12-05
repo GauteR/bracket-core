@@ -1,5 +1,5 @@
 -- Options -> AddOns -> PvP Brackets Core (Settings canvas), same layout as fundraiser:
--- outer scroll, title + version, help blurb, then the planner values and summary (read only), a reusable component from UI/Window.lua.
+-- outer scroll, title + version, help blurb, then the planner values (read only, no summary), a reusable component from UI/Window.lua.
 -- Core owns the only Options page; the bracket-NN modules have none.
 BracketCore = BracketCore or {}
 
@@ -77,7 +77,7 @@ function Options:Initialize()
   help:SetText(Core:T("OPTIONS_HELP"))
   y = y - 36
 
-  self.controls, y = Core.Window.Create(content, y, { readOnly = true })
+  self.controls, y = Core.Window.Create(content, y, { readOnly = true, summary = false })
   content:SetHeight(math.abs(y) + 24)
   panel:SetScript("OnShow", function()
     self.controls:Refresh()

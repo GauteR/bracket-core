@@ -155,6 +155,11 @@ assert_eq(editableButtons > 0, true, "the editable controls have buttons")
 assert_eq(buttons, 0, "read-only controls have no buttons")
 assert_eq(#readOnly.rows, #editable.rows, "read-only controls show the same fields")
 assert_eq(type(readOnly.summaryValues.progress), "table", "read-only controls still show the summary")
+local noSummary = Core.Window.Create(stub(), -10, { readOnly = true, summary = false })
+assert_eq(#noSummary.rows, #editable.rows, "summary = false keeps the same fields")
+assert_eq(noSummary.summaryValues.progress, nil, "summary = false leaves out the summary rows")
+assert_eq(noSummary.note, nil, "summary = false leaves out the note")
+noSummary:Refresh()
 local seen = {}
 a.rows[1].value.SetText = function(_, text) seen.a = text end
 b.rows[1].value.SetText = function(_, text) seen.b = text end
