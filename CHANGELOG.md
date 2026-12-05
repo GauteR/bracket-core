@@ -26,3 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `Config.ENABLED = false` now also blocks segment registration.
 - Module `Core.lua` is reduced to one `RegisterModule` call; modules need this core version.
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- planner context, shared planner UI and persistence (#2)
+- planner back-end, game API adapter, events and shared module registration (#1)
+
+### Changed
+
+- license under all rights reserved
+- rename display name to PvP Brackets
+- scaffold bracket-core with segment registry, talents stub and templates
