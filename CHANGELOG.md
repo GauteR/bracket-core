@@ -36,6 +36,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Config.ENABLED = false` now also blocks segment registration.
 - Module `Core.lua` is reduced to one `RegisterModule` call; modules need this core version.
 
+## [0.1.1-alpha] - 2026-12-05
+
+### Added
+
+- shared UI library, context bar and planned stats (#3)
+
+### Changed
+
+- read the expected core version from Config
+- Update Config.lua
+- update CHANGELOG for v0.1.0
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
