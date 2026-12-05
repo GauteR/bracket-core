@@ -72,7 +72,7 @@ L.OPTIONS_TIP_FACTION_BODY = "Plan for the other faction. Choosing a faction cle
 L.OPTIONS_TIP_RACE_TITLE = "Race"
 L.OPTIONS_TIP_RACE_BODY = "Plan for another race of your faction. It starts as your own race (picked once, then remembered); Auto picks your character's race again."
 L.OPTIONS_VERSION_FMT = "Version: %s"
-L.OPTIONS_HELP = "Plan a bracket for any character. Choose a bracket, class and race. They start as your own character's (picked once, then remembered); Auto picks them again."
+L.OPTIONS_HELP = "Nothing can be set here. Choose the bracket, race and class in the PvP Brackets window (/bracket window); this page shows the current choice and progress."
 
 L.SLOT_HEAD = "Head"
 L.SLOT_NECK = "Neck"

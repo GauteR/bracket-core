@@ -139,6 +139,22 @@ local b, nextY = Core.Window.Create(hostB, -10)
 assert_eq(#a.rows, 4, "a second host gets its own rows")
 assert_eq(nextY < -10, true, "Create reports the next free y")
 assert_eq(a.rows[1].value ~= b.rows[1].value, true, "instances do not share widgets")
+-- Read-only mode (the Options page): values and summary, but no buttons to set anything.
+local buttons = 0
+local realCreateFrame = CreateFrame
+CreateFrame = function(kind, ...)
+  if kind == "Button" then buttons = buttons + 1 end
+  return realCreateFrame(kind, ...)
+end
+local editable = Core.Window.Create(stub(), -10)
+local editableButtons = buttons
+buttons = 0
+local readOnly = Core.Window.Create(stub(), -10, { readOnly = true })
+CreateFrame = realCreateFrame
+assert_eq(editableButtons > 0, true, "the editable controls have buttons")
+assert_eq(buttons, 0, "read-only controls have no buttons")
+assert_eq(#readOnly.rows, #editable.rows, "read-only controls show the same fields")
+assert_eq(type(readOnly.summaryValues.progress), "table", "read-only controls still show the summary")
 local seen = {}
 a.rows[1].value.SetText = function(_, text) seen.a = text end
 b.rows[1].value.SetText = function(_, text) seen.b = text end
