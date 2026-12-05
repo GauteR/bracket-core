@@ -156,8 +156,13 @@ function Window.Create(parent, y)
   local instance = { rows = {}, summaryValues = {}, parent = parent, Refresh = refreshInstance }
 
   y = addSectionHeader(parent, Core:T("OPTIONS_SECTION_PLAN"), y)
-  for index, spec in ipairs(FIELDS) do
-    instance.rows[index], y = addChoiceRow(parent, spec, y)
+  local shown = 0
+  for _, spec in ipairs(FIELDS) do
+    -- The faction is always the logged-in character's, so there is nothing to choose.
+    if not (spec.field == "faction" and Core.Config.LOCK_FACTION) then
+      shown = shown + 1
+      instance.rows[shown], y = addChoiceRow(parent, spec, y)
+    end
   end
   y = y - 4
 

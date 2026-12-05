@@ -41,13 +41,13 @@ Pass a segment id, or omit it for the bracket of the planning context (see below
 
 ## Planning context (`BracketCore.Context`, plain functions)
 
-The planner does not follow the logged-in character. It works on the planning context, which starts on default values and changes only when a front-end sets it: the bracket is always a concrete value (the one for the player's level when the context is first used, else the lowest registered bracket, and it then stays), while class, faction and race default to Auto (`nil`), which uses the logged-in character's own value. A front-end can set a context so any character can plan for any segment (a level 3 for levels 35-39, a level 60 for another class). It is saved in `BracketCoreDB` and restored at login; a saved choice that no longer fits (for example a removed module) is ignored.
+The planner does not follow the logged-in character. It works on the planning context, which starts on default values and changes only when a front-end sets it: bracket, class and race are always concrete values, filled in once from the logged-in character (the bracket for the player's level, else the lowest registered one; the character's class and race when the client reports a known token) and then kept, so they do not follow level-ups or alts. The faction is always the logged-in character's (`Config.LOCK_FACTION`). A front-end can set a context so any character can plan for any segment (a level 3 for levels 35-39, a level 60 for another class). It is saved in `BracketCoreDB` and restored at login; a saved choice that no longer fits (for example a removed module) is ignored.
 
 | Call | Purpose |
 | --- | --- |
 | `Set({ segmentId, class, faction, race })` | Replace the context. All fields optional (client tokens for traits). Returns `true`, or `false, err` and leaves state unchanged. |
 | `Get()` | Copy of the current context. |
-| `Reset()` | Back to the default values (`Defaults()`): the bracket for the player's level now, class, faction and race on Auto. |
+| `Reset()` | Back to the default values (`Defaults()`): the bracket for the player's level and the class and race of the logged-in character, now. |
 | `Defaults()` | `{ segmentId }`: the bracket for the player's level, else the lowest registered. |
 | `GetSegment()` | The segment being planned; `nil` only when no module is loaded. |
 | `IsPreview(id)` | `true` when the segment or traits differ from the logged-in character, so progress is only a preview. |
@@ -56,7 +56,7 @@ The planner uses the context when no segment id is passed. For gear the planner 
 
 ## Planner page and minimap button
 
-Core ships one shared planner (`BracketCore.Window` builds the controls, `BracketCore.Options` hosts them) as a page under Esc → Options → AddOns → PvP Brackets, plus a minimap button (`BracketCore.MinimapButton`), so the bracket modules do not each need UI. Any character can choose a bracket, class, faction and race (each with `<` / `>`; class, faction and race also have an Auto value that uses the logged-in character); the summary is marked as preview when it is not the character's own plan. Open it from the minimap button or `/bracket window`.
+Core ships one shared planner (`BracketCore.Window` builds the controls, `BracketCore.Options` hosts them) as a page under Esc → Options → AddOns → PvP Brackets, plus a minimap button (`BracketCore.MinimapButton`), so the bracket modules do not each need UI. Any character can choose a bracket, class and race (each with `<` / `>`; the faction is the logged-in character's); the summary is marked as preview when it is not the character's own plan. Open it from the minimap button or `/bracket window`.
 
 - Flags: `Config.UI_ENABLED`, `Config.MINIMAP_BUTTON_ENABLED`.
 - The controls are a reusable component: `Window.Create(parent, y)` mounts a set in any frame and returns the instance (`:Refresh()`) and the next free y. All instances share `Context` and refresh together on `CONTEXT_CHANGED` / `STATE_CHANGED` (hidden hosts are skipped; call `instance:Refresh()` when the host is shown).
@@ -64,6 +64,20 @@ Core ships one shared planner (`BracketCore.Window` builds the controls, `Bracke
 - `Context.Cycle(field, step)` moves one field to its next or previous value; the window uses it, and a front-end can too. Fields: `segmentId`, `class`, `faction`, `race`.
 - The minimap button starts at the bottom left; its dragged position is saved in `BracketCoreDB`.
 - Skyborne races are not selectable yet; their `UnitRace` tokens are unverified.
+
+## UI library (`BracketCore.UI`)
+
+Widgets for the bracket modules, so a module only supplies data. Loaded from `UI/Lib/`; a module must check `BracketCore.UI` exists (older core releases do not have it). UI text is ASCII only. Nothing here is stored.
+
+- `UI.CreateWindow{name, title, width, height}` - flat dark window with a thin border, title bar and close button; movable, closable with Escape (`name` is added to `UISpecialFrames`). Returns a hidden frame.
+- `UI.CreateCharacterFrame{name, title, width, height, tabs}` - character-screen layout. `tabs` is a list of `{key, icon, label}`. Returns `{frame, left, right, bottom, model, tabs, lists}` where `lists[key]` is a stat list per tab.
+- `UI.SetSlotItems(view, {[slotId] = {itemId, have}})` - fills the slot columns; `have = false` dims the icon (planned, not equipped). Border colour is the item quality (`UI.Theme.QualityColor`); unknown quality uses the empty-slot colour.
+- `UI.CreateSlotButton`, `UI.CreateSlotColumn`, `UI.CreateModelView` (`PlayerModel`; drag with the left mouse button to turn, mouse wheel to zoom, no buttons; empty frame if the client has no `PlayerModel`), `UI.CreateTabs`, `UI.CreateStatList` (`:Clear()`, `:Section(title)`, `:Row(label, value, r, g, b)`, `:Finish()`).
+- `UI.CreateDropdown(parent, width)` - flat dropdown; set `getOptions()` (list of `{key, text, selected, disabled}`) and `onSelect(key)`. `UI.ContextBar.Create(parent, x, y)` (the class dropdown disables the classes the chosen race cannot play, `Traits.RACE_CLASSES`) - faction crest (locked to the logged-in character, `Config.LOCK_FACTION`) and dropdowns for bracket, race and class on `Context`; The dropdowns list concrete values only; the defaults (the bracket for the player's level, the logged-in character's race and class) are picked once, saved and never follow level-ups or alts. `Context.Reset()` picks them again.
+- `UI.Slots` - `LAYOUT` (left, right, bottom, in character-screen order), `NAMES` (slot id -> locale key), `IsValid(id)`, `Index(items)` (first planned item per slot).
+- `UI.Stats.Sum(itemIds, getStats)` - sums the stats of `Stats.SOURCES` (primary attributes, armor, attack power, crit/haste/dodge/defense ratings, spell damage/healing, resistances) over items; returns `totals, counted, unknown`. `UI.Stats.Describe(totals, ranges)` returns the display sections (`{title, rows = {{label, value, r, g, b, icon}}}`); `UI.GetWeaponDamage(itemId)` returns `{low, high}` from the item tooltip. Gear bonuses only: no base stats, ratings are not converted to percentages. `UI.GetItemStats(id)` and `UI.GetItemInfo(id)` wrap the client calls (pcall-guarded, `nil` while the item is not cached; refresh on `GET_ITEM_INFO_RECEIVED`).
+
+A module opens its window through `Window.RegisterHost(name, open, priority)` so `/bracket window` and the minimap button show it (see bracket-14 `UI/CharacterView.lua` for the reference use).
 
 ## Events
 

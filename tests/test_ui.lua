@@ -35,6 +35,7 @@ tinsert = table.insert
 CreateFrame = function() return stub() end
 
 local Core = t.load_core()
+Core.Config.LOCK_FACTION = false -- the unlocked behaviour is covered here; see test_context for the lock
 
 local function segment(id, min, max)
   return { id = id, addon = "bracket-" .. id, minLevel = min, maxLevel = max, gear = {}, todo = {}, shopping = {} }
@@ -65,22 +66,22 @@ assert_eq(Core.Context.Get().segmentId, "39", "backwards from the first goes to 
 -- Faction and race stay consistent.
 Core.Context.Reset()
 Core.Context.Cycle("race", 1)
-assert_eq(Core.Context.Get().race, "Human", "first race")
+assert_eq(Core.Context.Get().race, "Dwarf", "race starts as the character's own (Human) and cycles to the next")
 Core.Context.Cycle("faction", 1)
 assert_eq(Core.Context.Get().faction, "Alliance", "faction chosen")
-assert_eq(Core.Context.Get().race, "Human", "matching race kept")
+assert_eq(Core.Context.Get().race, "Dwarf", "matching race kept")
 Core.Context.Cycle("faction", 1)
 assert_eq(Core.Context.Get().faction, "Horde", "faction switched")
-assert_eq(Core.Context.Get().race, nil, "race of the other faction dropped")
+assert_eq(Core.Context.Get().race, "Orc", "race of the other faction replaced by that faction's first race")
 Core.Context.Cycle("race", 1)
-assert_eq(Core.Context.Get().race, "Orc", "races are limited to the chosen faction")
+assert_eq(Core.Context.Get().race, "Scourge", "races are limited to the chosen faction")
 assert_eq(Core.Traits.FactionOfRace("Troll"), "Horde", "FactionOfRace")
 assert_eq(Core.Traits.FactionOfRace("Nope"), nil, "FactionOfRace unknown")
 
 -- Class cycles through the known classes.
 Core.Context.Reset()
 Core.Context.Cycle("class", 1)
-assert_eq(Core.Context.Get().class, "WARRIOR", "first class")
+assert_eq(Core.Context.Get().class, "PALADIN", "class starts as the character's own (Warrior) and cycles to the next")
 assert_eq((select(2, Core.Context.Cycle("nope", 1))), "nothing to choose for nope", "unknown field is rejected")
 
 -- Labels.
@@ -220,7 +221,7 @@ assert_eq(BracketCoreDB.context.segmentId, "39", "context is saved on Set")
 assert_eq(BracketCoreDB.context.class, "MAGE", "saved context keeps the class")
 local saved = BracketCoreDB
 Core.Context.Reset() -- clears state and saved context
-assert_eq(BracketCoreDB.context.class, nil, "Reset clears the saved choices")
+assert_eq(BracketCoreDB.context.class, "WARRIOR", "Reset saves the character's own class again")
 assert_eq(BracketCoreDB.context.segmentId ~= nil, true, "Reset saves the default bracket")
 BracketCoreDB = saved
 BracketCoreDB.context = { segmentId = "39", class = "MAGE" }
