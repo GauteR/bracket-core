@@ -62,7 +62,7 @@ local lines = Core:GetStatusLines(17)
 assert_eq(lines[1], "Core 0.1.0", "status header has version")
 assert_eq(lines[2], "Levels 10-14: bracket-14", "status lists first segment")
 assert_eq(lines[4], "Your level 17 is covered by 15-19.", "status names current segment")
-assert_eq(Core:GetStatusLines(30)[4], "Your level 30 is not covered by a loaded module.", "status for uncovered level")
+assert_eq(Core:GetStatusLines(30)[4], "Your level 30 is not covered by a loaded module. You can still plan another segment: /bracket summary <level>.", "status for uncovered level")
 
 Core:ResetSegments()
 assert_eq(#Core:GetSegments(), 0, "ResetSegments empties registry")

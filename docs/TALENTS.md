@@ -17,6 +17,6 @@ Only a stub exists: `BracketCore.Talents` in [`bracket-core/Talents.lua`](../bra
 - Which Forever client API exposes the legacy talent points (and does it work out of combat only)?
 - Data shape: per class/tree, per talent id and rank? Needs a pure Lua representation that tests can use without the client.
 - Add flow: manual entry in the UI, import from a string, or both?
-- Persistence: SavedVariables are not reliable on Forever after a cold start, so a plan cannot depend on them alone (see the workspace `AGENTS.md`).
+- Persistence: SavedVariables may be used (`BracketCoreDB`); keep a Lua fallback for anything critical (see the workspace `AGENTS.md`).
 
 Use the `research` skill against primary sources before implementing, and keep the findings in this folder.

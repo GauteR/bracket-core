@@ -63,10 +63,11 @@ state.class, state.faction = nil, nil
 assert_eq(#Core.Planner.GetGear(), 2, "unknown class keeps class-restricted items")
 
 -- No segment / disabled planner.
+local result, err = Core.Planner.GetSummary("99")
+assert_eq(result, nil, "no summary for an unknown bracket")
+assert_eq(err, "no matching bracket", "no-bracket message")
 state.level = 40
-local result, err = Core.Planner.GetSummary()
-assert_eq(result, nil, "no summary when level is not covered")
-assert_eq(err, "no segment for this level", "no-segment message")
+assert_eq(Core.Planner.GetSummary().segmentId, "14", "the default bracket stays when the player outlevels it")
 Core.Config.PLANNER_ENABLED = false
 assert_eq(select(2, Core.Planner.GetGear("14")), "planner is disabled", "planner flag disables lists")
 

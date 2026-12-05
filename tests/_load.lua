@@ -19,8 +19,8 @@ function M.new(scriptPath)
     BracketCore = nil
     SlashCmdList = {}
     for _, file in ipairs({
-      "Config.lua", "Locale/enUS.lua", "Shared.lua", "Events.lua", "GameAPI.lua",
-      "Model.lua", "Segment.lua", "Planner.lua", "Talents.lua", "Core.lua",
+      "Config.lua", "Locale/enUS.lua", "Shared.lua", "Storage.lua", "Events.lua", "GameAPI.lua",
+      "Model.lua", "Segment.lua", "Traits.lua", "Context.lua", "Planner.lua", "Talents.lua", "Core.lua", "UI/Window.lua", "UI/Options.lua", "UI/MinimapButton.lua",
     }) do
       dofile(base .. file)
     end

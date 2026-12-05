@@ -34,6 +34,7 @@ Each module is its own repo and its own CurseForge project (one GitHub webhook p
 Scaffold only. The core provides:
 
 - a segment registry (`BracketCore:RegisterSegment`, `GetSegments`, `GetSegmentForLevel`) that modules fill from their `Data/Segment.lua`
+- `/bracket window` (or the minimap button): opens the planner page in Options → AddOns, where any character can choose a bracket, class, faction and race.
 - `/bracket`: prints the core version, the loaded modules and which one covers your level
 - a placeholder `BracketCore.Talents` module for the legacy talent point system (flag `TALENTS_ENABLED`, off), see [`docs/TALENTS.md`](docs/TALENTS.md)
 

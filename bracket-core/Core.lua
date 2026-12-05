@@ -44,13 +44,29 @@ function Core:GetSummaryLines(segmentId)
       segment = candidate
     end
   end
-  local lines = {
-    self:T("SUMMARY_HEADER", segment.minLevel, segment.maxLevel, summary.done, summary.total, summary.percent),
-  }
+  local header = self:T("SUMMARY_HEADER", segment.minLevel, segment.maxLevel, summary.done, summary.total, summary.percent)
+  if summary.preview then
+    header = header .. self:T("SUMMARY_PREVIEW")
+  end
+  local lines = { header }
   for _, listName in ipairs(self.Model.LISTS) do
     lines[#lines + 1] = self:T("SUMMARY_LIST", listName, summary[listName].done, summary[listName].total)
   end
   return lines
+end
+
+--- Segment for a level number or a segment id, or nil.
+function Core:ResolveSegment(value)
+  local level = tonumber(value)
+  if level then
+    return self:GetSegmentForLevel(level)
+  end
+  for _, segment in ipairs(self:GetSegments()) do
+    if segment.id == value then
+      return segment
+    end
+  end
+  return nil
 end
 
 function Core:PrintStatus()
@@ -59,19 +75,37 @@ function Core:PrintStatus()
   end
 end
 
-function Core:PrintSummary()
-  for _, line in ipairs(self:GetSummaryLines()) do
+function Core:PrintSummary(segmentId)
+  for _, line in ipairs(self:GetSummaryLines(segmentId)) do
     self:Print(line)
   end
 end
 
 --- Slash command dispatcher (exposed for tests).
 function Core:HandleSlash(input)
-  local sub = (input or ""):match("^%s*(%S*)"):lower()
+  local sub, arg = (input or ""):match("^%s*(%S*)%s*(%S*)")
+  sub = sub:lower()
   if sub == "" or sub == "status" then
     self:PrintStatus()
+  elseif sub == "window" or sub == "ui" then
+    local ok, reason
+    if self.Window then
+      ok, reason = self.Window.Open()
+    end
+    if not ok then
+      self:Print(self:T(reason or "UI_DISABLED"))
+    end
   elseif sub == "summary" then
-    self:PrintSummary()
+    if arg ~= "" then
+      local segment = self:ResolveSegment(arg)
+      if not segment then
+        self:Print(self:T("ERR_UNKNOWN_SEGMENT", arg))
+        return
+      end
+      self:PrintSummary(segment.id)
+    else
+      self:PrintSummary()
+    end
   else
     self:Print(self:T("SLASH_HELP"))
   end

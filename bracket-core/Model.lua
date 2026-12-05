@@ -79,7 +79,7 @@ function Model.Validate(def)
   return true
 end
 
---- True when the item applies to the given player traits. Unknown traits (nil) never exclude.
+--- True when the item applies to the given traits. Unknown traits (nil) never exclude.
 function Model.Matches(item, class, faction, race)
   local function allowed(list, value)
     if not list or #list == 0 or value == nil then
