@@ -64,7 +64,7 @@ function MinimapButton:Create()
   local icon = button:CreateTexture(nil, "BACKGROUND")
   icon:SetSize(20, 20)
   icon:SetPoint("CENTER", 0, 1)
-  icon:SetTexture("Interface\\Icons\\INV_Misc_Note_01")
+  icon:SetTexture("Interface\\AddOns\\bracket-core\\Media\\logo")
 
   local border = button:CreateTexture(nil, "OVERLAY")
   border:SetSize(53, 53)
