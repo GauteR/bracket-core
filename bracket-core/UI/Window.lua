@@ -83,7 +83,16 @@ local function cycle(field, step)
   end
 end
 
-local function addChoiceRow(parent, spec, y)
+local function addChoiceRow(parent, spec, y, readOnly)
+  if readOnly then
+    -- Shows the value only: nothing can be set here (the choices are made in the planner window).
+    local row = newRow(parent, Core:T(spec.label), 22, y)
+    local value = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    value:SetPoint("LEFT", CONTROL_X - 16, 0)
+    value:SetWidth(220)
+    value:SetJustifyH("LEFT")
+    return { field = spec.field, value = value }, y - 24
+  end
   local row = newRow(parent, Core:T(spec.label), 26, y)
   attachTooltip(row, spec.tip)
 
@@ -150,23 +159,34 @@ function Window:RefreshAll(onlyVisible)
 end
 
 --- Mount a new set of planner controls in parent, starting at y (negative offset from the top).
+--- opts.readOnly = true shows the chosen values and the summary without any controls.
 --- Returns the instance (with `:Refresh()` and `.parent`) and the next free y. The host should call
 --- instance:Refresh() when it is shown; hidden hosts are skipped by the automatic refresh.
-function Window.Create(parent, y)
+function Window.Create(parent, y, opts)
+  local readOnly = opts and opts.readOnly == true
   local instance = { rows = {}, summaryValues = {}, parent = parent, Refresh = refreshInstance }
 
   y = addSectionHeader(parent, Core:T("OPTIONS_SECTION_PLAN"), y)
-  for index, spec in ipairs(FIELDS) do
-    instance.rows[index], y = addChoiceRow(parent, spec, y)
+  local shown = 0
+  for _, spec in ipairs(FIELDS) do
+    -- The faction is always the logged-in character's, so there is nothing to choose.
+    if not (spec.field == "faction" and Core.Config.LOCK_FACTION) then
+      shown = shown + 1
+      instance.rows[shown], y = addChoiceRow(parent, spec, y, readOnly)
+    end
   end
   y = y - 4
 
-  local reset = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-  reset:SetSize(160, 24)
-  reset:SetPoint("TOPLEFT", 16, y)
-  reset:SetText(Core:T("WINDOW_RESET"))
-  reset:SetScript("OnClick", function() Core.Context.Reset() end)
-  y = y - 40
+  if readOnly then
+    y = y - 12
+  else
+    local reset = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    reset:SetSize(160, 24)
+    reset:SetPoint("TOPLEFT", 16, y)
+    reset:SetText(Core:T("WINDOW_RESET"))
+    reset:SetScript("OnClick", function() Core.Context.Reset() end)
+    y = y - 40
+  end
 
   y = addSectionHeader(parent, Core:T("OPTIONS_SECTION_SUMMARY"), y)
   instance.summaryValues.progress, y = addStatusRow(parent, Core:T("OPTIONS_ROW_PROGRESS"), y)

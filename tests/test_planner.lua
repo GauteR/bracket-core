@@ -60,6 +60,7 @@ assert_eq(lines[1], "Levels 10-14 progress: 3/3 (100%)", "summary header line")
 
 -- Unknown traits never exclude.
 state.class, state.faction = nil, nil
+Core.Context.Reset() -- the context picked the class earlier; an unknown client class leaves it unset
 assert_eq(#Core.Planner.GetGear(), 2, "unknown class keeps class-restricted items")
 
 -- No segment / disabled planner.

@@ -20,7 +20,9 @@ function M.new(scriptPath)
     SlashCmdList = {}
     for _, file in ipairs({
       "Config.lua", "Locale/enUS.lua", "Shared.lua", "Storage.lua", "Events.lua", "GameAPI.lua",
-      "Model.lua", "Segment.lua", "Traits.lua", "Context.lua", "Planner.lua", "Talents.lua", "Core.lua", "UI/Window.lua", "UI/Options.lua", "UI/MinimapButton.lua",
+      "Model.lua", "Segment.lua", "Traits.lua", "Context.lua", "Planner.lua", "Talents.lua", "Core.lua",
+      "UI/Lib/Theme.lua", "UI/Lib/Slots.lua", "UI/Lib/Stats.lua", "UI/Lib/Frame.lua", "UI/Lib/SlotButton.lua", "UI/Lib/ModelView.lua", "UI/Lib/Tabs.lua", "UI/Lib/StatList.lua", "UI/Lib/DropDown.lua", "UI/Lib/ContextBar.lua", "UI/Lib/CharacterFrame.lua",
+      "UI/Window.lua", "UI/Options.lua", "UI/MinimapButton.lua",
     }) do
       dofile(base .. file)
     end

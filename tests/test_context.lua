@@ -82,7 +82,7 @@ state.level = 60
 assert_eq(Core.Context.GetSegment().id, "39", "chosen segment wins over player level")
 assert_eq(Core.Context.IsPreview(), true, "different segment and class is a preview")
 
--- Auto for class, faction and race uses the logged-in character.
+-- A context without class or race gets the logged-in character's (picked once).
 assert_eq((Core.Context.Set({ class = "WARRIOR" })), true, "context with only the player's own class")
 assert_eq(Core.Context.GetSegment().id, "14", "a missing bracket is filled with the default")
 assert_eq(Core.Context.IsPreview(), true, "level 60 planning bracket 14 is a preview")
@@ -104,8 +104,23 @@ Core.Context.Set({ segmentId = "14" })
 assert_eq(fired.segmentId, "14", "CONTEXT_CHANGED carries the new context")
 Core.Context.Reset()
 assert_eq(fired.segmentId, "14", "Reset fires with the default bracket")
-assert_eq(fired.class, nil, "Reset puts class back to Auto")
-assert_eq(Core.Context.Get().class, nil, "Reset clears the other choices")
+assert_eq(fired.class, "WARRIOR", "Reset puts class back to the logged-in character's")
+assert_eq(fired.race, "Human", "Reset puts race back to the logged-in character's")
+-- Defaults are picked once: another character logging in does not change the saved choice.
+state.class, state.race = "MAGE", "Gnome"
+assert_eq(Core.Context.Get().class, "WARRIOR", "class does not follow the logged-in character")
+assert_eq(Core.Context.IsPreview(), true, "a class that differs from the character's is a preview")
+Core.Context.Reset()
+assert_eq(Core.Context.Get().class, "MAGE", "Reset (Auto) picks the current character's class")
+assert_eq(Core.Context.Get().race, "Gnome", "Reset (Auto) picks the current character's race")
+state.class, state.race = "WARRIOR", "Human"
+state.level = 12
+-- An unknown client token is not stored as a choice.
+state.class, state.race = "DEATHKNIGHT", "Worgen"
+Core.Context.Reset()
+assert_eq(Core.Context.Get().class, nil, "unknown class is not stored")
+assert_eq(Core.Context.Get().race, nil, "unknown race is not stored")
+state.class, state.race = "WARRIOR", "Human"
 
 -- Slash and resolving.
 assert_eq(Core:ResolveSegment("37").id, "39", "level resolves to its segment")
@@ -119,5 +134,66 @@ assert_eq(printed[#printed - 3]:find("Levels 35-39", 1, true) ~= nil, true, "sum
 assert_eq(printed[#printed - 3]:find("preview", 1, true) ~= nil, true, "summary is marked as preview")
 Core:HandleSlash("summary nope")
 assert_eq(printed[#printed], "unknown segment 'nope'", "bad summary argument is reported")
+
+-- The faction is locked to the logged-in character (Config.LOCK_FACTION, on by default).
+state.level, state.faction, state.race, state.class = 22, "Horde", "Orc", "SHAMAN"
+Core.Context.Reset()
+assert_eq(Core.Config.LOCK_FACTION, true, "faction lock is on by default")
+local lockedOk, lockedErr = Core.Context.Cycle("faction", 1)
+assert_eq(lockedOk, false, "the faction cannot be cycled")
+assert_eq(lockedErr, "the faction is always your character's faction", "lock message")
+assert_eq((Core.Context.Set({ segmentId = "24", faction = "Alliance" })), true, "a faction in Set is accepted but ignored")
+assert_eq(Core.Context.Get().faction, nil, "the faction stays Auto")
+local _, faction = Core.Context.GetTraits()
+assert_eq(faction, "Horde", "traits use the logged-in faction")
+local races = Core.Context.Options("race")
+assert_eq(#races, 5, "races are limited to the logged-in faction (four Horde races plus Skyborne)")
+assert_eq(races[1], "Orc", "first Horde race")
+local raceOk, raceErr = Core.Context.Set({ segmentId = "24", race = "Human" })
+assert_eq(raceOk, false, "a race of the other faction is rejected")
+assert_eq(raceErr, "race Human belongs to the other faction", "race rejection message")
+assert_eq((Core.Context.Set({ segmentId = "24", race = "Troll" })), true, "a race of the own faction is accepted")
+assert_eq((Core.Context.Set({ segmentId = "24", race = "Skyborne" })), true, "Skyborne is accepted for the Horde")
+assert_eq(Core.Traits.RaceInFaction("Skyborne", "Alliance"), true, "Skyborne is also an Alliance race")
+assert_eq(Core.Traits.RaceInFaction("Orc", "Alliance"), false, "Orc is not an Alliance race")
+state.faction = "Alliance"
+assert_eq((Core.Context.Set({ segmentId = "24", race = "Skyborne" })), true, "Skyborne is accepted for the Alliance")
+state.faction = "Horde"
+Core.Context.Set({ segmentId = "24", race = "Troll" })
+assert_eq(Core.Context.IsPreview("24"), true, "a different race still makes the plan a preview")
+Core.Context.Set({ segmentId = "24", race = "Orc" })
+assert_eq(Core.Context.IsPreview("24"), false, "own race, class and bracket is not a preview")
+assert_eq(#Core.Context.Options("class"), 5, "classes are limited to what an Orc can play")
+local T = Core.Traits
+assert_eq(T.ClassAllowed("Dwarf", "SHAMAN", "Alliance"), true, "Dwarf can be a Shaman")
+assert_eq(T.ClassAllowed("Scourge", "PALADIN", "Horde"), true, "Undead can be a Paladin")
+assert_eq(T.ClassAllowed("Skyborne", "SHAMAN", "Alliance"), true, "Skyborne Alliance can be a Shaman")
+assert_eq(T.ClassAllowed("Skyborne", "MAGE", "Alliance"), true, "Skyborne Alliance can be a Mage")
+assert_eq(T.ClassAllowed("Skyborne", "MAGE", "Horde"), false, "Skyborne Horde cannot be a Mage")
+assert_eq(T.ClassAllowed("Skyborne", "SHAMAN", "Horde"), true, "Skyborne Horde can be a Shaman")
+assert_eq(T.ClassAllowed("Skyborne", "WARLOCK", "Alliance"), false, "Skyborne cannot be a Warlock")
+assert_eq(T.ClassAllowed("Human", "DRUID", "Alliance"), false, "Human cannot be a Druid")
+assert_eq(T.ClassAllowed("Nope", "DRUID", "Alliance"), true, "an unknown race allows every class")
+assert_eq(#T.ClassesFor("Gnome", "Alliance"), 4, "Gnome classes")
+-- Choosing a race that cannot play the chosen class gives that race's first class.
+Core.Context.Set({ segmentId = "24", race = "Orc", class = "SHAMAN" })
+Core.Context.Choose("race", "Troll")
+assert_eq(Core.Context.Get().class, "SHAMAN", "the class is kept when the new race can play it")
+Core.Context.Set({ segmentId = "24", race = "Orc", class = "WARLOCK" })
+Core.Context.Choose("race", "Troll")
+assert_eq(Core.Context.Get().class, "WARRIOR", "the class becomes the new race's first class when it cannot be kept")
+Core.Context.Set({ segmentId = "24", race = "Troll", class = "WARRIOR" })
+Core.Context.Cycle("race", 1)
+assert_eq(Core.Context.Get().race, "Skyborne", "race cycles on")
+-- A combination our table does not know is never forced on anyone and stays listed.
+Core.Context.Set({ segmentId = "24", race = "Orc", class = "PRIEST" })
+assert_eq(Core.Context.Get().class, "PRIEST", "an unlisted combination can still be the context")
+local listed = false
+for _, c in ipairs(Core.Context.Options("class")) do
+  if c == "PRIEST" then listed = true end
+end
+assert_eq(listed, true, "the current class stays in the list")
+Core.Context.Set({ segmentId = "24", race = "Troll", class = "SHAMAN" })
+assert_eq(#Core.Context.Options("segmentId"), 3, "all brackets are offered")
 
 t.finish()

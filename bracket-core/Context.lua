@@ -1,5 +1,6 @@
 -- Planning context: which segment and character traits the planner works for.
--- Saved in BracketCoreDB (see Storage.lua). An empty context follows the logged-in character, so a level 60
+-- Saved in BracketCoreDB (see Storage.lua). Bracket, class and race start as the defaults ("Auto":
+-- the player's own bracket, class and race, picked once) and then stay as chosen and saved, so a level 60
 -- can plan for another class and a level 3 can plan for levels 35-39.
 BracketCore = BracketCore or {}
 
@@ -26,28 +27,57 @@ local function findSegment(id)
   return nil
 end
 
---- Default values: the bracket is a concrete choice (the one for the player's level when the
---- context is first used, else the lowest registered bracket). class, faction and race default to
---- nil = "Auto": the planner then uses the logged-in character's own value.
-function Context.Defaults()
-  local segment = Core.Planner.GetActiveSegment() or Core:GetSegments()[1]
-  return { segmentId = segment and segment.id or nil }
+local function isKnown(list, token)
+  for _, value in ipairs(list) do
+    if value == token then
+      return true
+    end
+  end
+  return false
 end
 
--- A context always has a bracket. It is filled in once (and saved), then stays until changed;
--- it does not follow the character when it levels.
-local function ensureBracket()
+--- Default values ("Auto"): the bracket for the player's level (else the lowest registered one) and
+--- the logged-in character's class and race. Class and race are left out when the client reports
+--- something unknown (for example a race that is not in Traits).
+function Context.Defaults()
+  local segment = Core.Planner.GetActiveSegment() or Core:GetSegments()[1]
+  local class = Core.GameAPI:GetClass()
+  local race = Core.GameAPI:GetRace()
+  return {
+    segmentId = segment and segment.id or nil,
+    class = isKnown(Core.Traits.CLASSES, class) and class or nil,
+    race = Core.Traits.FactionOfRace(race) ~= nil and race or nil,
+  }
+end
+
+-- A context always has a bracket, class and race. Missing values are filled in from the defaults
+-- once (and saved), then stay until changed; they do not follow the character (levelling, alts).
+local function ensureDefaults()
+  local changed = false
+  local defaults
   if state.segmentId == nil or not findSegment(state.segmentId) then
-    state.segmentId = Context.Defaults().segmentId
-    if state.segmentId ~= nil then
-      Core.Storage.Set("context", copy(state))
+    defaults = Context.Defaults()
+    state.segmentId = defaults.segmentId
+    changed = changed or state.segmentId ~= nil
+  end
+  if state.class == nil or state.race == nil then
+    defaults = defaults or Context.Defaults()
+    if state.class == nil and defaults.class ~= nil then
+      state.class, changed = defaults.class, true
     end
+    if state.race == nil and defaults.race ~= nil then
+      state.race, changed = defaults.race, true
+    end
+  end
+  if changed then
+    Core.Storage.Set("context", copy(state))
   end
 end
 
---- Current context (a copy). segmentId is always set once a bracket is registered.
+--- Current context (a copy). segmentId is always set once a bracket is registered; class and race
+--- are set whenever the client reports a known one.
 function Context.Get()
-  ensureBracket()
+  ensureDefaults()
   return copy(state)
 end
 
@@ -63,8 +93,17 @@ function Context.Set(values)
       return false, Core:T("ERR_CONTEXT_TRAIT", key)
     end
   end
+  local ownFaction = Core.GameAPI:GetFaction()
+  if Core.Config.LOCK_FACTION and values.race ~= nil and ownFaction ~= nil then
+    if Core.Traits.FactionOfRace(values.race) ~= nil and not Core.Traits.RaceInFaction(values.race, ownFaction) then
+      return false, Core:T("ERR_RACE_FACTION", tostring(values.race))
+    end
+  end
   state = copy(values)
-  ensureBracket()
+  if Core.Config.LOCK_FACTION then
+    state.faction = nil -- always the logged-in character's faction
+  end
+  ensureDefaults()
   Core.Storage.Set("context", copy(state))
   Core:Fire("CONTEXT_CHANGED", copy(state))
   return true
@@ -73,7 +112,7 @@ end
 --- Back to the default values (see Defaults).
 function Context.Reset()
   state = {}
-  ensureBracket()
+  ensureDefaults()
   Core.Storage.Set("context", copy(state))
   Core:Fire("CONTEXT_CHANGED", copy(state))
 end
@@ -83,23 +122,23 @@ end
 function Context.Restore()
   local saved = Core.Storage.Get("context")
   if type(saved) ~= "table" or next(saved) == nil then
-    ensureBracket()
+    ensureDefaults()
     return false
   end
   local ok = Context.Set(saved)
   if not ok then
-    ensureBracket()
+    ensureDefaults()
   end
   return ok
 end
 
 --- The segment being planned (see Defaults for the first value), or nil when no module is loaded.
 function Context.GetSegment()
-  ensureBracket()
+  ensureDefaults()
   return state.segmentId ~= nil and findSegment(state.segmentId) or nil
 end
 
---- Traits used for filtering: context values; Auto (nil) uses the logged-in character's own value.
+--- Traits used for filtering: the context values; a missing value (unknown client token) falls back to the logged-in character's.
 function Context.GetTraits()
   local api = Core.GameAPI
   return state.class or api:GetClass(), state.faction or api:GetFaction(), state.race or api:GetRace()
@@ -110,7 +149,7 @@ end
 --- passed to the planner, which takes precedence over the context's choice.
 function Context.IsPreview(segmentId)
   local api = Core.GameAPI
-  ensureBracket()
+  ensureDefaults()
   local chosen = segmentId or state.segmentId
   if chosen ~= nil then
     local active = Core.Planner.GetActiveSegment()
@@ -123,7 +162,7 @@ function Context.IsPreview(segmentId)
     or (state.race ~= nil and state.race ~= api:GetRace())
 end
 
--- Values a field can cycle through. class, faction and race can also be nil ("Auto"); a bracket cannot.
+-- Values a field can cycle through. Only the faction (when not locked) can also be nil, meaning the logged-in character's.
 local function optionsFor(field, values)
   local list = {}
   if field == "segmentId" then
@@ -131,16 +170,27 @@ local function optionsFor(field, values)
       list[#list + 1] = segment.id
     end
   elseif field == "class" then
+    -- The classes the chosen race can play; a class that is already chosen stays listed even if our
+    -- table does not know the combination, so the current choice is never missing from the list.
+    local faction = values.faction or Core.GameAPI:GetFaction()
     for _, token in ipairs(Core.Traits.CLASSES) do
-      list[#list + 1] = token
+      if token == values.class or Core.Traits.ClassAllowed(values.race, token, faction) then
+        list[#list + 1] = token
+      end
     end
   elseif field == "faction" then
     for _, token in ipairs(Core.Traits.FACTIONS) do
       list[#list + 1] = token
     end
   elseif field == "race" then
+    local faction = values.faction
+    if faction == nil and Core.Config.LOCK_FACTION then
+      faction = Core.GameAPI:GetFaction()
+    end
+    local seen = {}
     for _, race in ipairs(Core.Traits.RACES) do
-      if values.faction == nil or race.faction == values.faction then
+      if (faction == nil or race.faction == faction) and not seen[race.token] then
+        seen[race.token] = true
         list[#list + 1] = race.token
       end
     end
@@ -148,10 +198,38 @@ local function optionsFor(field, values)
   return list
 end
 
---- Move one field to the next (step = 1) or previous (step = -1) value. class, faction and race wrap
---- through Auto (nil); the bracket wraps between brackets only. A new faction drops a race of the
---- other faction. Returns the result of Set.
+--- Values a dropdown can offer for a field, in display order (class and race without Auto).
+--- segmentId: registered ids; class: tokens; race: tokens of the faction in use.
+function Context.Options(field)
+  return optionsFor(field, copy(state))
+end
+
+-- A new race that cannot play the chosen class gets its first class instead.
+local function fixClass(values)
+  local faction = values.faction or Core.GameAPI:GetFaction()
+  if values.race ~= nil and values.class ~= nil and not Core.Traits.ClassAllowed(values.race, values.class, faction) then
+    values.class = Core.Traits.ClassesFor(values.race, faction)[1]
+  end
+end
+
+--- Set one field to a concrete value (a dropdown choice). Choosing a race that cannot play the chosen
+--- class replaces the class with that race's first class. Returns the result of Set.
+function Context.Choose(field, value)
+  local values = copy(state)
+  values[field] = value
+  if field == "race" then
+    fixClass(values)
+  end
+  return Context.Set(values)
+end
+
+--- Move one field to the next (step = 1) or previous (step = -1) value. Bracket, class and race wrap between
+--- their values; an unlocked faction also wraps through nil. A new faction replaces a race of the other
+--- faction with its first race. Returns the result of Set.
 function Context.Cycle(field, step)
+  if field == "faction" and Core.Config.LOCK_FACTION then
+    return false, Core:T("ERR_FACTION_LOCKED")
+  end
   local values = copy(state)
   local list = optionsFor(field, values)
   if #list == 0 then
@@ -163,7 +241,7 @@ function Context.Cycle(field, step)
       index = i
     end
   end
-  if field == "segmentId" then
+  if field ~= "faction" then
     index = (index - 1 + (step or 1)) % #list + 1
     values[field] = list[index]
   else
@@ -172,8 +250,11 @@ function Context.Cycle(field, step)
   end
 
   if field == "faction" and values.race ~= nil and values.faction ~= nil
-      and Core.Traits.FactionOfRace(values.race) ~= values.faction then
-    values.race = nil
+      and not Core.Traits.RaceInFaction(values.race, values.faction) then
+    values.race = optionsFor("race", values)[1]
+  end
+  if field == "race" or field == "faction" then
+    fixClass(values)
   end
   return Context.Set(values)
 end

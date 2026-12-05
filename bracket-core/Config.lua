@@ -13,6 +13,8 @@ BracketCore.Config = {
   MINIMAP_BUTTON_ENABLED = true,
   -- Gear suggestions for a bracket also include gear from lower brackets (nearest first).
   GEAR_FROM_LOWER_BRACKETS = true,
+  -- The planning context always uses the logged-in character's faction (no choice); races are limited to it.
+  LOCK_FACTION = true,
   -- Remember the planning context and the minimap button position (SavedVariables BracketCoreDB).
   PERSIST_ENABLED = true,
   -- Legacy talent point system: read / add talents (stub, not implemented yet).
