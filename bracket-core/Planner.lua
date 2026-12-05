@@ -18,7 +18,7 @@ local function resolve(segmentId)
     end
     return nil
   end
-  return Planner.GetActiveSegment()
+  return Core.Context.GetSegment()
 end
 
 --- Segment for the player's current level, or nil.
@@ -30,6 +30,25 @@ function Planner.GetActiveSegment()
   return Core:GetSegmentForLevel(level)
 end
 
+-- Segments whose content applies to a list: the segment itself and, for gear, the lower brackets
+-- (nearest first), because gear from an earlier bracket is still a valid suggestion.
+local function sources(segment, list)
+  local out = { segment }
+  if list ~= "gear" or not Core.Config.GEAR_FROM_LOWER_BRACKETS then
+    return out
+  end
+  local lower = {}
+  for _, other in ipairs(Core:GetSegments()) do
+    if other.maxLevel < segment.minLevel then
+      lower[#lower + 1] = other
+    end
+  end
+  for i = #lower, 1, -1 do
+    out[#out + 1] = lower[i]
+  end
+  return out
+end
+
 local function filtered(segmentId, list)
   if not enabled() then
     return nil, Core:T("ERR_PLANNER_DISABLED")
@@ -38,12 +57,23 @@ local function filtered(segmentId, list)
   if not segment then
     return nil, Core:T("ERR_NO_SEGMENT")
   end
-  local api = Core.GameAPI
-  local class, faction, race = api:GetClass(), api:GetFaction(), api:GetRace()
-  local result = {}
-  for _, item in ipairs(segment[list] or {}) do
-    if Core.Model.Matches(item, class, faction, race) then
-      result[#result + 1] = item
+  local class, faction, race = Core.Context.GetTraits()
+  local result, seen = {}, {}
+  for _, source in ipairs(sources(segment, list)) do
+    for _, item in ipairs(source[list] or {}) do
+      -- The same item in a lower bracket is only suggested once (nearest bracket wins).
+      local key = item.ref and (item.kind .. ":" .. item.ref) or nil
+      if Core.Model.Matches(item, class, faction, race) and not (key and seen[key]) then
+        if key then
+          seen[key] = true
+        end
+        local entry = {}
+        for k, v in pairs(item) do
+          entry[k] = v
+        end
+        entry.segmentId = source.id
+        result[#result + 1] = entry
+      end
     end
   end
   return result
@@ -96,7 +126,7 @@ function Planner.GetSummary(segmentId)
     return nil, err
   end
   local segment = resolve(segmentId)
-  local summary = { segmentId = segment.id, done = 0, total = 0 }
+  local summary = { segmentId = segment.id, done = 0, total = 0, preview = Core.Context.IsPreview(segmentId) }
   for _, listName in ipairs(Core.Model.LISTS) do
     local done, total = 0, 0
     for _, entry in ipairs(progress[listName]) do

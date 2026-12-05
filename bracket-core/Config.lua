@@ -8,6 +8,13 @@ BracketCore.Config = {
   PLANNER_ENABLED = true,
   -- Client event frame (level up, equipment, bags, quests) that fires core callbacks.
   EVENTS_ENABLED = true,
+  -- Planning window and minimap button (chat commands keep working when false).
+  UI_ENABLED = true,
+  MINIMAP_BUTTON_ENABLED = true,
+  -- Gear suggestions for a bracket also include gear from lower brackets (nearest first).
+  GEAR_FROM_LOWER_BRACKETS = true,
+  -- Remember the planning context and the minimap button position (SavedVariables BracketCoreDB).
+  PERSIST_ENABLED = true,
   -- Legacy talent point system: read / add talents (stub, not implemented yet).
   TALENTS_ENABLED = false,
   ADDON_NAME = "bracket-core",

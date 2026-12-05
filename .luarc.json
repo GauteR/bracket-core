@@ -20,6 +20,7 @@
   "diagnostics": {
     "globals": [
       "BracketCore",
+      "BracketCoreDB",
       "DEFAULT_CHAT_FRAME",
       "UnitLevel",
       "UnitClass",
@@ -28,6 +29,9 @@
       "InCombatLockdown",
       "GetTime",
       "CreateFrame",
+      "Minimap",
+      "GameTooltip",
+      "GetCursorPosition",
       "UIParent",
       "UISpecialFrames",
       "tinsert",

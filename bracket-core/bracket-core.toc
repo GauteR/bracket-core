@@ -5,14 +5,21 @@
 ## Version: @project-version@
 ## DefaultState: enabled
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
+## SavedVariables: BracketCoreDB
 
 Config.lua
 Locale/enUS.lua
 Shared.lua
+Storage.lua
 Events.lua
 GameAPI.lua
 Model.lua
 Segment.lua
+Traits.lua
+Context.lua
 Planner.lua
 Talents.lua
 Core.lua
+UI/Window.lua
+UI/Options.lua
+UI/MinimapButton.lua
