@@ -21,7 +21,7 @@ BracketCore.Config = {
   TALENTS_ENABLED = false,
   ADDON_NAME = "bracket-core",
   -- Shown in status output when TOC ## Version: @project-version@ is not packaged yet.
-  VERSION = "0.1.0",
+  VERSION = "0.1.1-alpha",
   SLASH_COMMAND = "/bracket",
   -- Level range that segment modules may cover (inclusive).
   MIN_LEVEL = 10,
