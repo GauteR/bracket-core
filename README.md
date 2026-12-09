@@ -55,6 +55,7 @@ Gear, to-do and shopping planning, and any UI, are not implemented yet.
 - Tests: `lua tests/test_segment_registry.lua`, `lua tests/test_talents_stub.lua`
 - Local install: `scripts/publish-local.sh` / `scripts/publish-local.ps1`
 - Release: [`docs/RELEASE.md`](docs/RELEASE.md)
+- Handoff (layout, generate/sync commands, release model, open steps): [`docs/HANDOFF.md`](docs/HANDOFF.md)
 - New level segment: `scripts/new-segment.sh MIN MAX` (renders `templates/` into a new repo next to this one)
 - Shared scripts: edit `templates/common`, then `scripts/sync-common.sh` to propagate to all module repos
 
