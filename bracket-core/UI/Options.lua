@@ -1,6 +1,6 @@
 -- Options -> AddOns -> PvP Brackets Core (Settings canvas), same layout as fundraiser:
 -- outer scroll, title + version, help blurb, then the planner values (read only, no summary), a reusable component from UI/Window.lua.
--- Core owns the only Options page; the bracket-NN modules have none.
+-- Core owns the only Options page.
 BracketCore = BracketCore or {}
 
 local Core = BracketCore

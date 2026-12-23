@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: PvP Brackets Core
-## Notes: PvP Brackets core: plan your PvP career per level segment. Required by the bracket-NN modules.
+## Notes: PvP Brackets core: plan your PvP career per level segment. Covers every PvP bracket from level 10 to 59.
 ## Author: GauteR
 ## Version: @project-version@
 ## DefaultState: enabled
@@ -33,4 +33,6 @@ UI/Lib/ContextBar.lua
 UI/Lib/CharacterFrame.lua
 UI/Window.lua
 UI/Options.lua
+UI/CharacterView.lua
 UI/MinimapButton.lua
+Data/Segments.lua

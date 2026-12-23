@@ -1,4 +1,4 @@
--- Segment registry: bracket-NN modules register their level range here. Pure Lua, no client API.
+-- Segment registry: Level segments (brackets) are registered here. Pure Lua, no client API.
 BracketCore = BracketCore or {}
 
 local Core = BracketCore

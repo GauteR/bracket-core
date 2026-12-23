@@ -12,7 +12,6 @@ ignore:
   - tests
   - reports
   - scripts
-  - templates
   - README.md
   - .luarc.json
   - .github

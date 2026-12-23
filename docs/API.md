@@ -1,6 +1,6 @@
 # bracket-core API
 
-`bracket-core` is the back-end: it owns all logic and shared data. The `bracket-NN` modules and any UI addon are front-ends that call this API. Core hosts the shared planner UI. Progress is derived from game state each time; only user choices (planning context, minimap button position) are saved, in the SavedVariables table `BracketCoreDB` (`Config.PERSIST_ENABLED`).
+`bracket-core` is the back-end: it owns all logic and shared data. Core also hosts the planner UI and the data of every bracket (`Data/Segments.lua`); other addons can call this API. Progress is derived from game state each time; only user choices (planning context, minimap button position) are saved, in the SavedVariables table `BracketCoreDB` (`Config.PERSIST_ENABLED`).
 
 All functions are methods on the global `BracketCore` unless noted. Feature flags live in `BracketCore.Config`: `ENABLED` (master switch), `PLANNER_ENABLED`, `EVENTS_ENABLED`, `TALENTS_ENABLED`.
 
@@ -8,7 +8,7 @@ All functions are methods on the global `BracketCore` unless noted. Feature flag
 
 | Call | Purpose |
 | --- | --- |
-| `RegisterModule(addon)` | Used by a module's `Core.lua`. Needs `addon.Segment`; skips when `addon.Config.ENABLED == false`; prints failures in chat. Returns `true` or `false, err`. |
+| `RegisterModule(addon)` | For third-party addons (the built-in brackets use `RegisterSegment`). Needs `addon.Segment`; skips when `addon.Config.ENABLED == false`; prints failures in chat. Returns `true` or `false, err`. |
 | `RegisterSegment(def)` | Validates levels, overlap, duplicate id and content lists (see Model). Returns `true` or `false, err`. Fails when core `Config.ENABLED` is false. |
 | `GetSegments()` | Copy of the list sorted by `minLevel`. |
 | `GetSegmentForLevel(level)` | Segment covering the level, or `nil`. |
@@ -41,7 +41,7 @@ Pass a segment id, or omit it for the bracket of the planning context (see below
 
 ## Planning context (`BracketCore.Context`, plain functions)
 
-The planner does not follow the logged-in character. It works on the planning context, which starts on default values and changes only when a front-end sets it: bracket, class and race are always concrete values, filled in once from the logged-in character (the bracket for the player's level, else the lowest registered one; the character's class and race when the client reports a known token) and then kept, so they do not follow level-ups or alts. The faction is always the logged-in character's (`Config.LOCK_FACTION`). A front-end can set a context so any character can plan for any segment (a level 3 for levels 35-39, a level 60 for another class). It is saved in `BracketCoreDB` and restored at login; a saved choice that no longer fits (for example a removed module) is ignored.
+The planner does not follow the logged-in character. It works on the planning context, which starts on default values and changes only when a front-end sets it: bracket, class and race are always concrete values, filled in once from the logged-in character (the bracket for the player's level, else the lowest registered one; the character's class and race when the client reports a known token) and then kept, so they do not follow level-ups or alts. The faction is always the logged-in character's (`Config.LOCK_FACTION`). A front-end can set a context so any character can plan for any segment (a level 3 for levels 35-39, a level 60 for another class). It is saved in `BracketCoreDB` and restored at login; a saved choice that no longer fits (for example a removed bracket) is ignored.
 
 | Call | Purpose |
 | --- | --- |
@@ -49,14 +49,14 @@ The planner does not follow the logged-in character. It works on the planning co
 | `Get()` | Copy of the current context. |
 | `Reset()` | Back to the default values (`Defaults()`): the bracket for the player's level and the class and race of the logged-in character, now. |
 | `Defaults()` | `{ segmentId }`: the bracket for the player's level, else the lowest registered. |
-| `GetSegment()` | The segment being planned; `nil` only when no module is loaded. |
+| `GetSegment()` | The segment being planned; `nil` only when no bracket is registered. |
 | `IsPreview(id)` | `true` when the segment or traits differ from the logged-in character, so progress is only a preview. |
 
 The planner uses the context when no segment id is passed. For gear the planner also suggests items from lower brackets (`Config.GEAR_FROM_LOWER_BRACKETS`), nearest bracket first; an item in several brackets appears once, and every returned item carries `segmentId` (its bracket). To-do and shopping stay in the chosen bracket. `GetSummary` returns `preview`. `ResolveSegment(levelOrId)` maps a level or id to a segment.
 
 ## Planner page and minimap button
 
-Core ships one shared planner (`BracketCore.Window` builds the controls, `BracketCore.Options` hosts them) as a page under Esc → Options → AddOns → PvP Brackets, plus a minimap button (`BracketCore.MinimapButton`), so the bracket modules do not each need UI. The Options page is read only: it shows the current bracket, class and race (the faction is the logged-in character's) and the progress summary, marked as preview when it is not the character's own plan. Nothing is set there; a module's window (for example bracket-14) has the dropdowns, and `Context.Choose` / `Context.Set` are the API. Open the planner from the minimap button or `/bracket window`.
+Core ships one shared planner (`BracketCore.Window` builds the controls, `BracketCore.Options` hosts them) as a page under Esc → Options → AddOns → PvP Brackets, plus a minimap button (`BracketCore.MinimapButton`),  The Options page is read only: it shows the current bracket, class and race (the faction is the logged-in character's) and the progress summary, marked as preview when it is not the character's own plan. Nothing is set there; the character view (`UI/CharacterView.lua`) has the dropdowns, and `Context.Choose` / `Context.Set` are the API. Open the planner from the minimap button or `/bracket window`.
 
 - Flags: `Config.UI_ENABLED`, `Config.MINIMAP_BUTTON_ENABLED`.
 - The controls are a reusable component: `Window.Create(parent, y, opts)` mounts a set in any frame (`opts.readOnly = true`: no buttons; `opts.summary = false`: no progress summary) and returns the instance (`:Refresh()`) and the next free y. All instances share `Context` and refresh together on `CONTEXT_CHANGED` / `STATE_CHANGED` (hidden hosts are skipped; call `instance:Refresh()` when the host is shown).
@@ -67,7 +67,7 @@ Core ships one shared planner (`BracketCore.Window` builds the controls, `Bracke
 
 ## UI library (`BracketCore.UI`)
 
-Widgets for the bracket modules, so a module only supplies data. Loaded from `UI/Lib/`; a module must check `BracketCore.UI` exists (older core releases do not have it). UI text is ASCII only. Nothing here is stored.
+Widgets used by the character view and available to other addons. Loaded from `UI/Lib/`; check `BracketCore.UI` exists (older core releases do not have it). UI text is ASCII only. Nothing here is stored.
 
 - `UI.CreateWindow{name, title, width, height}` - flat dark window with a thin border, title bar and close button; movable, closable with Escape (`name` is added to `UISpecialFrames`). Returns a hidden frame.
 - `UI.CreateCharacterFrame{name, title, width, height, tabs}` - character-screen layout. `tabs` is a list of `{key, icon, label}`. Returns `{frame, left, right, bottom, model, tabs, lists}` where `lists[key]` is a stat list per tab.
@@ -77,7 +77,7 @@ Widgets for the bracket modules, so a module only supplies data. Loaded from `UI
 - `UI.Slots` - `LAYOUT` (left, right, bottom, in character-screen order), `NAMES` (slot id -> locale key), `IsValid(id)`, `Index(items)` (first planned item per slot).
 - `UI.Stats.Sum(itemIds, getStats)` - sums the stats of `Stats.SOURCES` (primary attributes, armor, attack power, crit/haste/dodge/defense ratings, spell damage/healing, resistances) over items; returns `totals, counted, unknown`. `UI.Stats.Describe(totals, ranges)` returns the display sections (`{title, rows = {{label, value, r, g, b, icon}}}`); `UI.GetWeaponDamage(itemId)` returns `{low, high}` from the item tooltip. Gear bonuses only: no base stats, ratings are not converted to percentages. `UI.GetItemStats(id)` and `UI.GetItemInfo(id)` wrap the client calls (pcall-guarded, `nil` while the item is not cached; refresh on `GET_ITEM_INFO_RECEIVED`).
 
-A module opens its window through `Window.RegisterHost(name, open, priority)` so `/bracket window` and the minimap button show it (see bracket-14 `UI/CharacterView.lua` for the reference use).
+A view opens through `Window.RegisterHost(name, open, priority)` so `/bracket window` and the minimap button show it. Core registers its character view that way (`UI/CharacterView.lua`, host `bracket-core-character`, priority 10, flag `CHARACTER_VIEW_ENABLED`).
 
 ## Events
 
@@ -98,4 +98,4 @@ A module opens its window through `Window.RegisterHost(name, open, priority)` so
 
 ## Slash command
 
-`/bracket` or `/bracket status` lists modules and the segment for your level. `/bracket summary [level|id]` prints planner progress for the current segment, or for the segment covering a level (for example `/bracket summary 37`).
+`/bracket` or `/bracket status` lists brackets and the segment for your level. `/bracket summary [level|id]` prints planner progress for the current segment, or for the segment covering a level (for example `/bracket summary 37`).

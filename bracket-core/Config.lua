@@ -11,6 +11,8 @@ BracketCore.Config = {
   -- Planning window and minimap button (chat commands keep working when false).
   UI_ENABLED = true,
   MINIMAP_BUTTON_ENABLED = true,
+  -- Character-screen view (equipment slots, planned stats, planner tab) used as the planner window.
+  CHARACTER_VIEW_ENABLED = true,
   -- Gear suggestions for a bracket also include gear from lower brackets (nearest first).
   GEAR_FROM_LOWER_BRACKETS = true,
   -- The planning context always uses the logged-in character's faction (no choice); races are limited to it.
@@ -21,9 +23,9 @@ BracketCore.Config = {
   TALENTS_ENABLED = false,
   ADDON_NAME = "bracket-core",
   -- Shown in status output when TOC ## Version: @project-version@ is not packaged yet.
-  VERSION = "0.1.1-alpha",
+  VERSION = "0.2.0-alpha",
   SLASH_COMMAND = "/bracket",
-  -- Level range that segment modules may cover (inclusive).
+  -- Level range that segments may cover (inclusive).
   MIN_LEVEL = 10,
   MAX_LEVEL = 59,
 }

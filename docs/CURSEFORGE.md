@@ -13,28 +13,15 @@
 
 **PvP Brackets** for **World of Warcraft: Forever**: plan your PvP career one level segment at a time. Choose gear, then get a to-do and shopping list based on your character, racials and talents.
 
-PvP Brackets is one addon made of this core plus one module per level segment. Install the core and the brackets you play:
-
-Submodules:
-
-- PvP Brackets 10-14
-- PvP Brackets 15-19
-- PvP Brackets 20-24
-- PvP Brackets 25-29
-- PvP Brackets 30-34
-- PvP Brackets 35-39
-- PvP Brackets 40-44
-- PvP Brackets 45-49
-- PvP Brackets 50-54
-- PvP Brackets 55-59
+One addon covers every bracket: 10-14, 15-19, 20-24, 25-29, 30-34, 35-39, 40-44, 45-49, 50-54 and 55-59.
 
 # Status
 
-Early scaffold. `/bracket` lists the installed modules and the one covering your level. Planning features and the legacy talent point import are coming.
+Early scaffold. `/bracket` lists the brackets and the one covering your level. Planning features and the legacy talent point import are coming.
 
 ## Install
 
-1. Install this core and at least one bracket module.
+1. Install PvP Brackets (this addon).
 2. Restart the client or `/reload`.
 3. Type `/bracket` in chat.
 

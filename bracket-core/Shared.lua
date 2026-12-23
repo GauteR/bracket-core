@@ -1,4 +1,4 @@
--- Shared helpers for core and the bracket-NN modules: chat output and module registration.
+-- Shared helpers for core: chat output and module registration.
 BracketCore = BracketCore or {}
 
 local Core = BracketCore
@@ -10,7 +10,7 @@ function Core:Print(message)
   end
 end
 
---- Register a bracket-NN module. addon must have Config.ENABLED and Segment.
+--- Register an external module (the built-in brackets use RegisterSegment directly). addon must have Config.ENABLED and Segment.
 --- Returns true, or false plus an error message (also printed unless the module is disabled).
 function Core:RegisterModule(addon)
   if type(addon) ~= "table" or type(addon.Segment) ~= "table" then
