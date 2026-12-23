@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- License is MIT (was documented as all rights reserved; the `LICENSE` file was already MIT).
+
 - Addon list icon and minimap button use the PvP Brackets logo (`Interface\AddOns\bracket-core\Media\logo.tga`, shipped in bracket-core and shared by the modules).
 - The Options page no longer shows the progress summary (it is still in `/bracket summary` and other hosts). `Window.Create` takes `opts.summary = false` to leave it out.
 - The Options page is read only: it shows the current bracket, race and class and the progress summary, but nothing can be set there (no `<` / `>` and no reset button); choices are made in the planner window. `Window.Create(parent, y, {readOnly = true})`.

@@ -12,7 +12,7 @@ For users PvP Brackets is **one addon**; docs in every repo say so. Technically 
 
 ## Repo
 
-`addons/bracket-core` mirrors `addons/snippets/`: nested addon folder (`bracket-core/bracket-core/`), `README.md`, `docs/CURSEFORGE.md`, `docs/RELEASE.md`, `CHANGELOG.md`, `LICENSE`, `.pkgmeta`, `.luarc.json`, `scripts/`, `tests/`, `.release/release.sh` (packager v2.7.0). Licence is All rights reserved (GauteR), a deliberate deviation from the workspace MIT default.
+`addons/bracket-core` mirrors `addons/snippets/`: nested addon folder (`bracket-core/bracket-core/`), `README.md`, `docs/CURSEFORGE.md`, `docs/RELEASE.md`, `CHANGELOG.md`, `LICENSE`, `.pkgmeta`, `.luarc.json`, `scripts/`, `tests/`, `.release/release.sh` (packager v2.7.0). Licence is MIT (GauteR).
 
 Brackets: ids `14`, `19`, ... `59` (the max level as a string), defined in `bracket-core/Data/Segments.lua`.
 

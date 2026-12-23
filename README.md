@@ -45,4 +45,4 @@ The gear, to-do and shopping content of every bracket is still empty.
 
 ## License
 
-All rights reserved, see [`LICENSE`](LICENSE).
+[MIT](LICENSE) (c) 2026 GauteR
