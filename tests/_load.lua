@@ -29,6 +29,12 @@ function M.new(scriptPath)
     return BracketCore
   end
 
+  --- Register the built-in brackets (Data/Segments.lua); load_core leaves the registry empty for unit tests.
+  function t.load_segments()
+    dofile(base .. "Data/Segments.lua")
+    return BracketCore
+  end
+
   function t.finish()
     if t.failures > 0 then
       print(string.format("%d test(s) failed", t.failures))

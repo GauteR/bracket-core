@@ -1,4 +1,4 @@
--- Shared UI library for the bracket-NN modules: theme, item info and small pure helpers.
+-- Shared UI library for the core views: theme, item info and small pure helpers.
 -- Modules compose windows from BracketCore.UI; core itself only owns the widgets, not the content.
 -- UI text is ASCII only: the Forever fonts show empty boxes for Unicode arrows and dashes.
 BracketCore = BracketCore or {}

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- License is MIT (was documented as all rights reserved; the `LICENSE` file was already MIT).
+
 - Addon list icon and minimap button use the PvP Brackets logo (`Interface\AddOns\bracket-core\Media\logo.tga`, shipped in bracket-core and shared by the modules).
 - The Options page no longer shows the progress summary (it is still in `/bracket summary` and other hosts). `Window.Create` takes `opts.summary = false` to leave it out.
 - The Options page is read only: it shows the current bracket, race and class and the progress summary, but nothing can be set there (no `<` / `>` and no reset button); choices are made in the planner window. `Window.Create(parent, y, {readOnly = true})`.
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The planner no longer follows the logged-in character: the bracket always has a concrete default (the bracket for the player's level when first used, else the lowest) and stays until changed; class, faction and race default to Auto. `Context.Defaults`; `Reset` returns to the defaults. Without a bracket argument, `/bracket summary` uses the planning bracket.
 
 ### Added
+- All ten brackets (10-14 ... 55-59) are built in (`Data/Segments.lua`), so `bracket-core` is the only addon.
+- Character view (equipment slots, planned stats, planner tab) as `BracketCore.View` (`UI/CharacterView.lua`, flag `CHARACTER_VIEW_ENABLED`). It is the planner host with priority 10, opened by `/bracket window` and the minimap button.
 - The class dropdown lists all classes and greys out (disables) the ones the chosen race cannot play; the current class is never disabled. Dropdown entries take a `disabled` flag.
 - The class list follows the race: `Traits.RACE_CLASSES` (classic set plus Dwarf Shaman, Undead Paladin and Skyborne, which differs per faction), `Traits.ClassesFor` and `Traits.ClassAllowed`. `Context.Choose(field, value)` sets one field; choosing a race that cannot play the chosen class gives that race's first class (also when cycling). `Context.Set` stays permissive and the current class always stays listed, so a combination missing from the table is never forced or hidden. Not verified against the client.
 - Skyborne as a race for both factions (one `Traits.RACES` entry per faction, same token; `Traits.RaceInFaction(token, faction)`). The token is unverified in game.

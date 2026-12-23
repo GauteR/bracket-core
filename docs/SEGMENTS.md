@@ -1,46 +1,37 @@
-# Segments and module layout
+# Segments
 
-PvP Brackets is **one addon** for users, delivered as several addon folders. Each folder is its own git repo and its own CurseForge project, because a CurseForge GitHub webhook is configured per repository/project and that is simpler than packaging many addons from one repo.
+PvP Brackets is **one addon**: `bracket-core`. It contains the planner back-end, the shared UI and the data of every bracket.
 
-## Modules
+## Brackets
 
-| Folder / repo | Levels | Global | Depends on |
-| --- | --- | --- | --- |
-| `bracket-core` | 10-59 (supported range) | `BracketCore` | none |
-| `bracket-14` | 10-14 | `Bracket14` | `bracket-core` |
-| `bracket-19` | 15-19 | `Bracket19` | `bracket-core` |
-| `bracket-24` | 20-24 | `Bracket24` | `bracket-core` |
-| `bracket-29` | 25-29 | `Bracket29` | `bracket-core` |
-| `bracket-34` | 30-34 | `Bracket34` | `bracket-core` |
-| `bracket-39` | 35-39 | `Bracket39` | `bracket-core` |
-| `bracket-44` | 40-44 | `Bracket44` | `bracket-core` |
-| `bracket-49` | 45-49 | `Bracket49` | `bracket-core` |
-| `bracket-54` | 50-54 | `Bracket54` | `bracket-core` |
-| `bracket-59` | 55-59 | `Bracket59` | `bracket-core` |
+| Id | Levels | Title |
+| --- | --- | --- |
+| `14` | 10-14 | PvP Brackets 10-14 |
+| `19` | 15-19 | PvP Brackets 15-19 |
+| `24` | 20-24 | PvP Brackets 20-24 |
+| `29` | 25-29 | PvP Brackets 25-29 |
+| `34` | 30-34 | PvP Brackets 30-34 |
+| `39` | 35-39 | PvP Brackets 35-39 |
+| `44` | 40-44 | PvP Brackets 40-44 |
+| `49` | 45-49 | PvP Brackets 45-49 |
+| `54` | 50-54 | PvP Brackets 50-54 |
+| `59` | 55-59 | PvP Brackets 55-59 |
 
-Naming: the slug is `bracket-<MAX level>`; the segment id is the same number as a string (`"14"`). Display titles read `PvP Brackets 10-14`. The core's title is `PvP Brackets Core`.
+The id is the max level as a string. Titles come from the locale key `SEGMENT_TITLE` (`PvP Brackets %d-%d`).
 
-## How inheritance works
+## How brackets are registered
 
-- A module's TOC has `## Dependencies: bracket-core`, so the client loads the core first and refuses to load a module without it.
-- A module's `Data/Segment.lua` defines `<Global>.Segment = { id, addon, title, minLevel, maxLevel, gear, todo, shopping }`.
-- A module's `Core.lua` calls `BracketCore:RegisterModule(<Global>)`. The core skips a module whose `Config.ENABLED` is false and prints registration errors.
-- The registry (`bracket-core/Segment.lua`) rejects invalid levels, levels outside `Config.MIN_LEVEL`..`MAX_LEVEL`, duplicate ids, overlapping ranges and invalid content lists (`Model.lua`).
-- The core owns the slash command `/bracket`. Modules add none.
+- `Data/Segments.lua` builds one definition per five levels (`BracketCore.BuildSegment`) and registers it with `BracketCore:RegisterSegment` (`RegisterBuiltInSegments`, skipped when `Config.ENABLED` is false). Definition: `{ id, addon = "bracket-core", title, minLevel, maxLevel, gear, todo, shopping }`.
+- The registry (`Segment.lua`) rejects invalid levels, levels outside `Config.MIN_LEVEL`..`MAX_LEVEL`, duplicate ids, overlapping ranges and invalid content lists (`Model.lua`).
+- Core owns the slash command `/bracket` and the only UI (character view, Options page, minimap button).
+- `RegisterModule` and `RegisterSegment` stay public for third-party addons.
 
-All logic and shared data (registry, planner, game-state adapter, events) live in the core; see [API.md](API.md). Modules carry segment content and act as front-ends: their own UI and Options call the core API. Core offers no UI widgets and persists nothing; progress is derived from game state.
+All logic and shared data (registry, planner, game-state adapter, events) live in core; see [API.md](API.md).
 
-A module built against `RegisterModule` needs a core that has it. Release the core first.
+## Filling a bracket with content
 
-## Adding a segment
+Edit the `gear`, `todo` and `shopping` lists of the bracket. Today `BuildSegment` returns empty lists; add per-bracket content tables (for example `Data/Content/<id>.lua`) that `BuildSegment` merges in. The list schema is validated by `Model.lua`.
 
-```bash
-cd addons/bracket-core
-./scripts/new-segment.sh 60 64      # creates ../bracket-64 with git history started
-```
+## Changing the level range
 
-Raise `MAX_LEVEL` in the core's `Config.lua` first if the new range is outside it. The script renders `templates/common` (scripts, tests, packaging, license) and `templates/segment` (addon files, docs) into the new repo.
-
-## Changing shared files
-
-`scripts/`, `.release/`, `.pkgmeta`, `.luarc.json`, `.gitignore`, `.gitattributes`, `LICENSE`, `docs/RELEASE.md` and the two release-helper tests come from `templates/common`. Edit the template, then run `scripts/sync-common.sh` and review `git diff` in each repo.
+Change `MIN_LEVEL` / `MAX_LEVEL` in `Config.lua`; `RegisterBuiltInSegments` steps in blocks of five from `MIN_LEVEL`.
