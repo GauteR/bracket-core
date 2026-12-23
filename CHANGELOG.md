@@ -42,6 +42,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Config.ENABLED = false` now also blocks segment registration.
 - Module `Core.lua` is reduced to one `RegisterModule` call; modules need this core version.
 
+## [0.2.0-alpha] - 2026-12-23
+
+### Added
+
+- build all brackets and the character view into bracket-core (#4)
+- remove progress summary from the Options page
+- use PvP Brackets logo as addon icon
+
+### Changed
+
+- sync agent skills and rules
+- rewrite README in plain language and align with code
+- add PR skill
+- synced skills and rules
+- add HANDOFF.md for the PvP Brackets suite
+- Update LICENSE
+
 ## [0.1.1-alpha] - 2026-12-05
 
 ### Added
