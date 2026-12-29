@@ -15,9 +15,46 @@ function M.new(scriptPath)
     end
   end
 
+  --- Locate the blazon addon folder: BLAZON_PATH, else a sibling checkout (main checkout or a worktree).
+  function t.blazon_dir()
+    local candidates = { os.getenv("BLAZON_PATH") }
+    for _, rel in ipairs({ "/../../blazon/blazon/", "/../../../../blazon/blazon/" }) do
+      candidates[#candidates + 1] = root .. rel
+    end
+    for _, dir in ipairs(candidates) do
+      dir = dir:gsub("[/\\]*$", "/")
+      local toc = io.open(dir .. "blazon.toc", "r")
+      if toc then
+        toc:close()
+        return dir
+      end
+    end
+    error("blazon not found: set BLAZON_PATH to the blazon addon folder or check out addons/blazon next to bracket-core")
+  end
+
+  --- Load blazon in its own TOC order (hard dependency of the UI).
+  function t.load_blazon()
+    local dir = t.blazon_dir()
+    local toc = assert(io.open(dir .. "blazon.toc", "r"))
+    local files = {}
+    for line in toc:lines() do
+      line = line:gsub("\r$", "")
+      if line:match("%.lua$") and not line:match("^#") then
+        files[#files + 1] = line
+      end
+    end
+    toc:close()
+    Blazon, BZ = nil, nil
+    for _, file in ipairs(files) do
+      dofile(dir .. (file:gsub("\\", "/")))
+    end
+    return Blazon
+  end
+
   function t.load_core()
     BracketCore = nil
     SlashCmdList = {}
+    t.load_blazon()
     for _, file in ipairs({
       "Config.lua", "Locale/enUS.lua", "Shared.lua", "Storage.lua", "Events.lua", "GameAPI.lua",
       "Model.lua", "Segment.lua", "Traits.lua", "Context.lua", "Planner.lua", "Talents.lua", "Core.lua",
