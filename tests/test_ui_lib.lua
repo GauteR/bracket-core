@@ -9,11 +9,17 @@ local function stub()
   local self = { scripts = {} }
   return setmetatable(self, {
     __index = function(obj, key)
+      if key == "bz" then
+        return nil -- Blazon keeps its own state here; nothing before it is attached
+      end
       if key == "SetScript" then
         return function(o, name, fn) o.scripts[name] = fn end
       end
       if key == "GetFrameLevel" then
         return function() return 1 end
+      end
+      if key == "GetHeight" or key == "GetStringWidth" or key == "GetStringHeight" then
+        return function() return 20 end
       end
       if key == "GetWidth" then
         return function() return 300 end
@@ -24,7 +30,7 @@ local function stub()
 end
 UIParent = stub()
 UISpecialFrames = {}
-CreateFrame = function() return stub() end
+t.install_frames(stub)
 unpack = unpack or table.unpack
 
 local Core = t.load_core()

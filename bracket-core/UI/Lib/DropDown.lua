@@ -14,20 +14,11 @@ function UI.DropDownListHeight(count)
   return count * ITEM_HEIGHT + 4
 end
 
-local function styledButton(parent)
-  local ok, button = pcall(CreateFrame, "Button", nil, parent, "BackdropTemplate")
-  if not ok or not button then
-    button = CreateFrame("Button", nil, parent)
-  end
-  UI.ApplyPanelStyle(button)
-  return button
-end
-
 --- Create a dropdown of the given width in parent. Set `dd.getOptions` to a function returning
 --- a list of { key, text, selected, disabled } (called each time the list opens; a disabled entry is greyed out and cannot be picked) and `dd.onSelect(key)`.
 --- :SetText(text) sets the shown value, :SetTooltip(title, body) the hover text.
 function UI.CreateDropdown(parent, width)
-  local dd = styledButton(parent)
+  local dd = Blazon.Button(parent, Theme.PANEL .. " hover:bg-slate-800")
   dd:SetSize(width, 24)
 
   dd.text = dd:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

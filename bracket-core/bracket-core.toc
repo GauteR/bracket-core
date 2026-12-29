@@ -5,6 +5,7 @@
 ## Version: @project-version@
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\bracket-core\Media\logo.tga
+## Dependencies: blazon
 ## SavedVariables: BracketCoreDB
 
 Config.lua

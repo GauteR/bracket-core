@@ -21,13 +21,24 @@ Theme.QUALITY_COLORS = {
 }
 Theme.EMPTY_BORDER = { 0.25, 0.25, 0.25 }
 Theme.MISSING_ALPHA = 0.45
-Theme.PANEL_BG = { 0.07, 0.07, 0.09, 0.96 }
-Theme.TITLE_BG = { 0.11, 0.11, 0.14, 1 }
-Theme.BORDER = { 0.22, 0.22, 0.27, 1 }
-Theme.ROW_BG = { 1, 1, 1, 0.04 }
-Theme.GOOD = { 0.12, 1.00, 0.00 }
+Theme.ROW_BG = { 1, 1, 1, 0.04 } -- removed with StatList
 Theme.GOLD = { 1.00, 0.82, 0.00 }
 Theme.DISABLED = { 0.45, 0.45, 0.45 }
+
+-- The window look as Blazon classes. The colours are added to Blazon's theme (bg-bracket-panel, ...).
+if not Blazon or not Blazon.Theme then
+  error("bracket-core requires the blazon addon (## Dependencies: blazon)", 0)
+end
+Blazon.Theme.Extend({
+  colors = {
+    bracket = {
+      panel = "rgba(18,18,23,0.96)",
+      border = "#383845",
+      row = "rgba(255,255,255,0.04)",
+    },
+  },
+})
+Theme.PANEL = "bg-bracket-panel border border-bracket-border"
 
 --- RGB for an item quality; unknown or nil quality gives the empty-slot border colour. Pure.
 function Theme.QualityColor(quality)
@@ -97,30 +108,7 @@ function UI.GetWeaponDamage(itemId)
   return nil
 end
 
---- Flat panel style: dark fill with a 1 px border (BackdropTemplate when available, else a texture).
-function UI.ApplyPanelStyle(frame)
-  if frame.SetBackdrop then
-    frame:SetBackdrop({
-      bgFile = "Interface\\Buttons\\WHITE8X8",
-      edgeFile = "Interface\\Buttons\\WHITE8X8",
-      edgeSize = 1,
-      insets = { left = 1, right = 1, top = 1, bottom = 1 },
-    })
-    frame:SetBackdropColor(unpack(Theme.PANEL_BG))
-    frame:SetBackdropBorderColor(unpack(Theme.BORDER))
-  else
-    local bg = frame:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(unpack(Theme.PANEL_BG))
-  end
-end
-
---- CreateFrame with BackdropTemplate when the client supports it, else a plain frame.
-function UI.CreatePanel(parent, name)
-  local ok, frame = pcall(CreateFrame, "Frame", name, parent, "BackdropTemplate")
-  if not ok or not frame then
-    frame = CreateFrame("Frame", name, parent)
-  end
-  UI.ApplyPanelStyle(frame)
-  return frame
+--- Flat panel (dark fill, 1 px border) as a Blazon Box. `classes` adds to the panel look.
+function UI.CreatePanel(parent, name, classes)
+  return Blazon.Box(parent, Theme.PANEL .. (classes and (" " .. classes) or ""), { name = name })
 end

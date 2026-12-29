@@ -21,6 +21,9 @@ local function stub()
       if key == "IsVisible" then
         return function() return true end
       end
+      if key == "bz" then
+        return nil -- Blazon keeps its own state here; nothing before it is attached
+      end
       if key == "SetScript" then
         return function(o, name, fn) o.scripts[name] = fn end
       end
@@ -32,7 +35,7 @@ UIParent = stub()
 Minimap = stub()
 UISpecialFrames = {}
 tinsert = table.insert
-CreateFrame = function() return stub() end
+t.install_frames(stub)
 
 local Core = t.load_core()
 Core.Config.LOCK_FACTION = false -- the unlocked behaviour is covered here; see test_context for the lock

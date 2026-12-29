@@ -21,9 +21,10 @@ Early scaffold. `/bracket` lists the brackets and the one covering your level. P
 
 ## Install
 
-1. Install PvP Brackets (this addon).
-2. Restart the client or `/reload`.
-3. Type `/bracket` in chat.
+1. Install Blazon (required library; the CurseForge client installs it for you).
+2. Install PvP Brackets (this addon).
+3. Restart the client or `/reload`.
+4. Type `/bracket` in chat.
 
 ## Support / source
 

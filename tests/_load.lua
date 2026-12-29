@@ -51,6 +51,27 @@ function M.new(scriptPath)
     return Blazon
   end
 
+  --- Install CreateFrame for UI tests. Frames made with BackdropTemplate (everything Blazon makes) come
+  --- from Blazon's own frame fakes, wrapped so that API the fakes lack is a no-op; every other frame
+  --- comes from `stub()`, the test's permissive stub. Keeps UIParent and UISpecialFrames the test set.
+  function t.install_frames(stub)
+    local parent, special = UIParent, UISpecialFrames
+    local fakes = dofile(t.blazon_dir() .. "../tests/fakes.lua")
+    fakes.install()
+    local fakeCreate = CreateFrame
+    UIParent, UISpecialFrames = parent, special
+    -- Only method names (capitalised) are no-ops; plain fields stay nil.
+    local lenient = { __index = function(_, key)
+      if type(key) == "string" and key:match("^%u") then return function() end end
+    end }
+    CreateFrame = function(kind, name, frameParent, template)
+      if template == "BackdropTemplate" then
+        return setmetatable(fakeCreate(kind, name, frameParent, template), lenient)
+      end
+      return stub()
+    end
+  end
+
   function t.load_core()
     BracketCore = nil
     SlashCmdList = {}

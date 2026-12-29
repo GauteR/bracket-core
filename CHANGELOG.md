@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Windows, panels and the dropdown are built with the Blazon library, which is now a required dependency (`## Dependencies: blazon`). `UI.CreateWindow` is a `Blazon.Window`; `UI.CreatePanel(parent, name, classes)` is a Blazon box in the bracket-core panel look and `UI.ApplyPanelStyle` is removed. The title bar is Blazon's slate colour instead of the former dark grey.
 - License is MIT (was documented as all rights reserved; the `LICENSE` file was already MIT).
 
 - Addon list icon and minimap button use the PvP Brackets logo (`Interface\AddOns\bracket-core\Media\logo.tga`, shipped in bracket-core and shared by the modules).
