@@ -64,7 +64,7 @@ Settings live in [`bracket-core/Config.lua`](bracket-core/Config.lua). Edit the 
 | `SLASH_COMMAND` | `"/bracket"` | The chat command. |
 | `MIN_LEVEL` / `MAX_LEVEL` | `10` / `59` | The level range the built-in brackets cover. |
 | `ADDON_NAME` | `"bracket-core"` | Folder name used to read the TOC title and version. |
-| `VERSION` | `"0.2.0-alpha"` | Shown until the packager fills in the TOC version. |
+| `VERSION` | `"0.3.0-alpha"` | Shown until the packager fills in the TOC version. |
 
 Your choices and the minimap button position are saved account-wide in the SavedVariables table `BracketCoreDB`. The version shown in game comes from the TOC (`@project-version@`, filled in by the packager) and falls back to `Config.VERSION`.
 
