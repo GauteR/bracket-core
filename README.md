@@ -16,12 +16,13 @@ The planner works, but the bracket content is not written yet: every bracket's g
 
 ## Install
 
-1. Copy the `bracket-core` folder into your Forever AddOns folder:
+1. Install the [Blazon](https://www.curseforge.com/wow/addons/blazon) library (required): the UI is built with it.
+2. Copy the `bracket-core` folder into your Forever AddOns folder:
 
    `World of Warcraft\_forever_\Interface\AddOns\`
 
-2. Restart the game or type `/reload`, and make sure the addon is enabled in the AddOns list.
-3. Type `/bracket` to check that it is loaded.
+3. Restart the game or type `/reload`, and make sure the addon is enabled in the AddOns list.
+4. Type `/bracket` to check that it is loaded.
 
 That is all you need. If you installed the older separate bracket modules (`bracket-19` and so on), you can remove them: everything is in this addon now.
 
@@ -69,7 +70,7 @@ Your choices and the minimap button position are saved account-wide in the Saved
 
 ## Development
 
-**Tests** are plain Lua, no game client needed. Run them all:
+**Tests** are plain Lua, no game client needed. They load the [Blazon](https://github.com/GauteR/blazon) library from `BLAZON_PATH` (the addon folder) or from a sibling `addons/blazon` checkout. Run them all:
 
 ```bash
 for f in tests/test_*.lua; do lua "$f"; done
@@ -83,6 +84,7 @@ for f in tests/test_*.lua; do lua "$f"; done
 | `test_model_events_shared.lua` | Content validation, callbacks and module registration |
 | `test_ui.lua` | Planner controls, planner hosts, minimap button maths, saved choices |
 | `test_ui_lib.lua` | The UI library (slots, stats, theme) |
+| `test_blazon_dep.lua` | Blazon is found by the test loader (`BLAZON_PATH` or a sibling checkout) and its absence fails loudly |
 | `test_view.lua` | The character-screen planner window |
 | `test_talents_stub.lua` | The talents placeholder |
 | `test_integration.lua` | The real addon with the built-in brackets and the planner |

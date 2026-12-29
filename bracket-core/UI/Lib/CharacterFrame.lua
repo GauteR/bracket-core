@@ -25,11 +25,8 @@ function UI.CreateCharacterFrame(opts)
   local view = { frame = frame, lists = {} }
 
   -- The header band under the title bar has the title bar's colour, so both read as one header.
-  local band = frame:CreateTexture(nil, "ARTWORK")
-  band:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -UI.TITLE_HEIGHT)
-  band:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -UI.TITLE_HEIGHT)
-  band:SetHeight(UI.ContextBar.HEIGHT + 6)
-  band:SetColorTexture(unpack(UI.Theme.TITLE_BG))
+  Blazon.Box(frame, string.format("absolute inset-x-[1px] top-[%dpx] h-[%dpx] bg-slate-800",
+    UI.TITLE_HEIGHT, UI.ContextBar.HEIGHT + 6))
 
   -- Planning context (faction crest, bracket, race, class) under the title bar.
   view.contextBar = UI.ContextBar.Create(frame, 10, -(UI.TITLE_HEIGHT + 4))
@@ -38,10 +35,9 @@ function UI.CreateCharacterFrame(opts)
   local leftPanel = CreateFrame("Frame", nil, frame)
   leftPanel:SetPoint("TOPLEFT", 8, -top)
   leftPanel:SetSize(LEFT_WIDTH, LEFT_HEIGHT)
-  local rightPanel = CreateFrame("Frame", nil, frame)
+  local rightPanel = UI.CreatePanel(frame)
   rightPanel:SetPoint("TOPLEFT", LEFT_WIDTH + 12, -top)
   rightPanel:SetPoint("BOTTOMRIGHT", -8, 8)
-  UI.ApplyPanelStyle(rightPanel)
 
   view.left = UI.CreateSlotColumn(leftPanel, UI.Slots.LAYOUT.left, "vertical", 8, -8, SLOT, GAP)
   view.right = UI.CreateSlotColumn(leftPanel, UI.Slots.LAYOUT.right, "vertical", LEFT_WIDTH - SLOT - 8, -8, SLOT, GAP)
@@ -57,7 +53,7 @@ function UI.CreateCharacterFrame(opts)
   for _, tab in ipairs(opts.tabs or {}) do
     local panel = CreateFrame("Frame", nil, rightPanel)
     panel:SetAllPoints()
-    view.lists[tab.key] = UI.CreateStatList(panel, 6, LIST_TOP, -26, 6)
+    view.lists[tab.key] = UI.CreateStatList(panel, 6, -LIST_TOP, 8, 6)
     specs[#specs + 1] = { key = tab.key, icon = tab.icon, label = tab.label, panel = panel }
   end
   view.tabs = UI.CreateTabs(rightPanel, specs, 10, -8, 32)

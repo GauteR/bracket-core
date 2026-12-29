@@ -9,11 +9,17 @@ local function stub()
   local self = { scripts = {} }
   return setmetatable(self, {
     __index = function(obj, key)
+      if key == "bz" then
+        return nil -- Blazon keeps its own state here; nothing before it is attached
+      end
       if key == "SetScript" then
         return function(o, name, fn) o.scripts[name] = fn end
       end
       if key == "GetFrameLevel" then
         return function() return 1 end
+      end
+      if key == "GetHeight" or key == "GetStringWidth" or key == "GetStringHeight" then
+        return function() return 20 end
       end
       if key == "GetWidth" then
         return function() return 300 end
@@ -24,7 +30,7 @@ local function stub()
 end
 UIParent = stub()
 UISpecialFrames = {}
-CreateFrame = function() return stub() end
+t.install_frames(stub)
 unpack = unpack or table.unpack
 
 local Core = t.load_core()
@@ -64,10 +70,9 @@ assert_eq(index[16].id, "e", "weapon slot indexed")
 assert_eq(next(UI.Slots.Index(nil)), nil, "nil items give an empty index")
 
 -- Theme.
-local r, g, b = UI.Theme.QualityColor(3)
-assert_eq(r == 0 and b > 0.8, true, "rare quality is blue")
-local er = UI.Theme.QualityColor(nil)
-assert_eq(er, UI.Theme.EMPTY_BORDER[1], "nil quality gives the empty border colour")
+assert_eq(UI.Theme.QualityClass(3), "border-item-rare", "rare quality is the rare border")
+assert_eq(UI.Theme.QualityClass(nil), UI.Theme.EMPTY_BORDER, "nil quality gives the empty border")
+assert_eq(UI.Theme.QualityClass(99), UI.Theme.EMPTY_BORDER, "unknown quality gives the empty border")
 assert_eq(UI.ClampZoom(5), 1, "zoom clamps high")
 assert_eq(UI.ClampZoom(-1), 0, "zoom clamps low")
 
@@ -205,12 +210,21 @@ assert_eq(type(view.lists.stats.Row), "function", "stat list built per tab")
 assert_eq(view.tabs:Selected(), "stats", "first tab selected")
 view.tabs:Select("plan")
 assert_eq(view.tabs:Selected(), "plan", "tab switch")
+assert_eq(view.tabs.buttons.plan.bz.state.locked, true, "the selected tab is highlighted")
+assert_eq(view.tabs.buttons.stats.bz.state.locked, false, "the other tab is not")
 assert_eq(UISpecialFrames[#UISpecialFrames], "BracketTestFrame", "Escape closes the window")
 assert_eq(view.left.buttons[1].slotId, 1, "left column has the head slot")
 assert_eq(view.right.buttons[14].slotId, 14, "right column has trinket 2")
 assert_eq(view.bottom.buttons[16].slotId, 16, "bottom row has the main hand")
 UI.SetSlotItems(view, { [1] = { itemId = 100, have = true } })
 assert_eq(view.left.buttons[1].itemId, 100, "slot item set")
+assert_eq(view.left.buttons[1].bz.classes:find("border-bracket-empty", 1, true) ~= nil, true,
+  "an item whose info is not cached yet keeps the empty border")
+UI.GetItemInfo = function() return { icon = "Interface\\Icons\\Foo", quality = 4 } end
+UI.SetSlotItems(view, { [1] = { itemId = 100, have = false } })
+assert_eq(view.left.buttons[1].bz.classes:find("border-item-epic", 1, true) ~= nil, true, "an epic item gets the epic border")
+assert_eq(view.left.buttons[1].icon:GetTexture(), "Interface\\Icons\\Foo", "the slot shows the item icon")
+assert_eq(view.left.buttons[1].icon.alpha, UI.Theme.MISSING_ALPHA, "a planned item is dimmed")
 UI.SetSlotItems(view, {})
 assert_eq(rawget(view.left.buttons[1], "itemId"), nil, "slot item cleared")
 local list = view.lists.stats
@@ -219,6 +233,7 @@ list:Section("General")
 list:Row("Armor", "20")
 list:Finish()
 assert_eq(list.used, 2, "list rows used")
+assert_eq(list.scroll.content:GetHeight(), 26 + 2 + 20 + 2, "Finish sets the scroll height to the rows")
 list:Clear()
 assert_eq(list.used, 0, "list cleared")
 

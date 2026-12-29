@@ -10,32 +10,46 @@ Core.UI = UI
 local Theme = {}
 UI.Theme = Theme
 
--- Item quality colours (Blizzard defaults); used when GetItemQualityColor is unavailable.
-Theme.QUALITY_COLORS = {
-  [0] = { 0.62, 0.62, 0.62 }, -- poor
-  [1] = { 1.00, 1.00, 1.00 }, -- common
-  [2] = { 0.12, 1.00, 0.00 }, -- uncommon
-  [3] = { 0.00, 0.44, 0.87 }, -- rare
-  [4] = { 0.64, 0.21, 0.93 }, -- epic
-  [5] = { 1.00, 0.50, 0.00 }, -- legendary
+-- Item quality as a Blazon border class (the colours are Blazon's WoW palette, item-*).
+Theme.QUALITY_CLASSES = {
+  [0] = "border-item-poor",
+  [1] = "border-item-common",
+  [2] = "border-item-uncommon",
+  [3] = "border-item-rare",
+  [4] = "border-item-epic",
+  [5] = "border-item-legendary",
 }
-Theme.EMPTY_BORDER = { 0.25, 0.25, 0.25 }
+Theme.EMPTY_BORDER = "border-bracket-empty"
 Theme.MISSING_ALPHA = 0.45
-Theme.PANEL_BG = { 0.07, 0.07, 0.09, 0.96 }
-Theme.TITLE_BG = { 0.11, 0.11, 0.14, 1 }
-Theme.BORDER = { 0.22, 0.22, 0.27, 1 }
-Theme.ROW_BG = { 1, 1, 1, 0.04 }
-Theme.GOOD = { 0.12, 1.00, 0.00 }
+-- Text colours for FontStrings (r, g, b).
 Theme.GOLD = { 1.00, 0.82, 0.00 }
 Theme.DISABLED = { 0.45, 0.45, 0.45 }
 
---- RGB for an item quality; unknown or nil quality gives the empty-slot border colour. Pure.
-function Theme.QualityColor(quality)
-  local color = Theme.QUALITY_COLORS[quality]
-  if not color then
-    color = Theme.EMPTY_BORDER
-  end
-  return color[1], color[2], color[3]
+-- The window look as Blazon classes. The colours are added to Blazon's theme (bg-bracket-panel, ...).
+if not Blazon or not Blazon.Theme then
+  error("bracket-core requires the blazon addon (## Dependencies: blazon)", 0)
+end
+local function hex(c)
+  return string.format("#%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
+end
+Blazon.Theme.Extend({
+  colors = {
+    bracket = {
+      panel = "rgba(18,18,23,0.96)",
+      border = "#383845",
+      row = "rgba(255,255,255,0.04)",
+      section = "rgba(64,51,26,0.6)",
+      empty = "#404040",
+      gold = hex(Theme.GOLD),
+      disabled = hex(Theme.DISABLED),
+    },
+  },
+})
+Theme.PANEL = "bg-bracket-panel border border-bracket-border"
+
+--- Border class for an item quality; unknown or nil quality gives the empty-slot border. Pure.
+function Theme.QualityClass(quality)
+  return Theme.QUALITY_CLASSES[quality] or Theme.EMPTY_BORDER
 end
 
 --- Item info for an item id, or nil while the client has not cached it yet.
@@ -97,30 +111,7 @@ function UI.GetWeaponDamage(itemId)
   return nil
 end
 
---- Flat panel style: dark fill with a 1 px border (BackdropTemplate when available, else a texture).
-function UI.ApplyPanelStyle(frame)
-  if frame.SetBackdrop then
-    frame:SetBackdrop({
-      bgFile = "Interface\\Buttons\\WHITE8X8",
-      edgeFile = "Interface\\Buttons\\WHITE8X8",
-      edgeSize = 1,
-      insets = { left = 1, right = 1, top = 1, bottom = 1 },
-    })
-    frame:SetBackdropColor(unpack(Theme.PANEL_BG))
-    frame:SetBackdropBorderColor(unpack(Theme.BORDER))
-  else
-    local bg = frame:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(unpack(Theme.PANEL_BG))
-  end
-end
-
---- CreateFrame with BackdropTemplate when the client supports it, else a plain frame.
-function UI.CreatePanel(parent, name)
-  local ok, frame = pcall(CreateFrame, "Frame", name, parent, "BackdropTemplate")
-  if not ok or not frame then
-    frame = CreateFrame("Frame", name, parent)
-  end
-  UI.ApplyPanelStyle(frame)
-  return frame
+--- Flat panel (dark fill, 1 px border) as a Blazon Box. `classes` adds to the panel look.
+function UI.CreatePanel(parent, name, classes)
+  return Blazon.Box(parent, Theme.PANEL .. (classes and (" " .. classes) or ""), { name = name })
 end

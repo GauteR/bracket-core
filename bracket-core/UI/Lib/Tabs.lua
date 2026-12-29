@@ -5,7 +5,6 @@ local Core = BracketCore
 local UI = Core.UI or {}
 Core.UI = UI
 
-local Theme = UI.Theme
 
 --- Create tabs in parent. specs: list of { key, icon (texture path), label (text), panel (frame) }.
 --- Returns { Select(key), Selected() }. The first tab is selected initially.
@@ -22,11 +21,7 @@ function UI.CreateTabs(parent, specs, x, y, size)
       end
       local button = self.buttons[spec.key]
       button.icon:SetDesaturated(not active)
-      if active then
-        button.border:SetColorTexture(unpack(Theme.GOLD))
-      else
-        button.border:SetColorTexture(0.25, 0.25, 0.25, 1)
-      end
+      if active then button:LockHighlight() else button:UnlockHighlight() end
     end
   end
 
@@ -35,15 +30,10 @@ function UI.CreateTabs(parent, specs, x, y, size)
   end
 
   for index, spec in ipairs(specs) do
-    local button = CreateFrame("Button", nil, parent)
-    button:SetSize(size, size)
+    local button = Blazon.Button(parent, string.format(
+      "w-[%dpx] h-[%dpx] border-2 border-bracket-empty hover:border-bracket-gold active:border-bracket-gold", size, size))
     button:SetPoint("TOPLEFT", parent, "TOPLEFT", x + (index - 1) * (size + 6), y)
-    button.border = button:CreateTexture(nil, "BACKGROUND")
-    button.border:SetAllPoints()
-    button.icon = button:CreateTexture(nil, "ARTWORK")
-    button.icon:SetPoint("TOPLEFT", 2, -2)
-    button.icon:SetPoint("BOTTOMRIGHT", -2, 2)
-    button.icon:SetTexture(spec.icon)
+    button.icon = Blazon.Icon(button, "absolute left-[2px] top-[2px] right-[2px] bottom-[2px]", { texture = spec.icon })
     button:SetScript("OnClick", function() tabs:Select(spec.key) end)
     button:SetScript("OnEnter", function(self)
       if GameTooltip then
