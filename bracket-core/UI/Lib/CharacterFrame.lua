@@ -53,7 +53,7 @@ function UI.CreateCharacterFrame(opts)
   for _, tab in ipairs(opts.tabs or {}) do
     local panel = CreateFrame("Frame", nil, rightPanel)
     panel:SetAllPoints()
-    view.lists[tab.key] = UI.CreateStatList(panel, 6, LIST_TOP, -26, 6)
+    view.lists[tab.key] = UI.CreateStatList(panel, 6, -LIST_TOP, 8, 6)
     specs[#specs + 1] = { key = tab.key, icon = tab.icon, label = tab.label, panel = panel }
   end
   view.tabs = UI.CreateTabs(rightPanel, specs, 10, -8, 32)

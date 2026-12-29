@@ -66,7 +66,12 @@ function M.new(scriptPath)
     end }
     CreateFrame = function(kind, name, frameParent, template)
       if template == "BackdropTemplate" then
-        return setmetatable(fakeCreate(kind, name, frameParent, template), lenient)
+        local frame = setmetatable(fakeCreate(kind, name, frameParent, template), lenient)
+        for _, make in ipairs({ "CreateFontString", "CreateTexture" }) do
+          local original = frame[make]
+          frame[make] = function(self, ...) return setmetatable(original(self, ...), lenient) end
+        end
+        return frame
       end
       return stub()
     end

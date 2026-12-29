@@ -7,14 +7,6 @@ Core.UI = UI
 
 local Theme = UI.Theme
 
-local function setBorder(button, r, g, b)
-  if button.border.SetBackdropBorderColor then
-    button.border:SetBackdropBorderColor(r, g, b, 1)
-  else
-    button.border:SetColorTexture(r, g, b, 1)
-  end
-end
-
 local function showTooltip(button)
   if not GameTooltip then
     return
@@ -33,26 +25,14 @@ end
 
 --- Create a slot button for an inventory slot id. Returns the button with
 --- :SetItem(itemId or nil, have) - have = true when equipped, false when only planned.
+--- A Blazon button whose border colour is the item quality; the icon is a Blazon icon inside it.
 function UI.CreateSlotButton(parent, slotId, size)
   size = size or 36
-  local button = CreateFrame("Button", nil, parent)
-  button:SetSize(size, size)
+  local base = string.format("w-[%dpx] h-[%dpx] border-2", size, size)
+  local button = Blazon.Button(parent, base .. " " .. Theme.QualityClass(nil))
   button.slotId = slotId
 
-  -- Border: a coloured edge around a slightly smaller icon.
-  local ok, border = pcall(CreateFrame, "Frame", nil, button, "BackdropTemplate")
-  if ok and border and border.SetBackdrop then
-    border:SetAllPoints()
-    border:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
-  else
-    border = button:CreateTexture(nil, "BACKGROUND")
-    border:SetAllPoints()
-  end
-  button.border = border
-
-  button.icon = button:CreateTexture(nil, "ARTWORK")
-  button.icon:SetPoint("TOPLEFT", 2, -2)
-  button.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+  button.icon = Blazon.Icon(button, "absolute left-[2px] top-[2px] right-[2px] bottom-[2px]")
 
   button:SetScript("OnEnter", showTooltip)
   button:SetScript("OnLeave", function()
@@ -66,14 +46,14 @@ function UI.CreateSlotButton(parent, slotId, size)
     if not itemId then
       self.icon:SetTexture(nil)
       self.icon:SetAlpha(1)
-      setBorder(self, Theme.QualityColor(nil))
+      self:SetClasses(base .. " " .. Theme.QualityClass(nil))
       return
     end
     local info = UI.GetItemInfo(itemId)
     -- Item not cached yet: show a placeholder icon and the empty border until the host refreshes.
     self.icon:SetTexture((info and info.icon) or "Interface\\Icons\\INV_Misc_QuestionMark")
     self.icon:SetAlpha(have and 1 or Theme.MISSING_ALPHA)
-    setBorder(self, Theme.QualityColor(info and info.quality))
+    self:SetClasses(base .. " " .. Theme.QualityClass(info and info.quality))
   end
 
   button:SetItem(nil)

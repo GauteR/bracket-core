@@ -8,6 +8,7 @@ Core.UI = UI
 
 local Theme = UI.Theme
 local ITEM_HEIGHT = 22
+local ROW = "absolute left-[2px] right-[2px] top-[2px] h-[22px] bg-transparent hover:bg-white/10"
 
 --- Total height of a list with `count` items. Pure.
 function UI.DropDownListHeight(count)
@@ -49,21 +50,12 @@ function UI.CreateDropdown(parent, width)
   local function row(index)
     local r = rows[index]
     if not r then
-      r = CreateFrame("Button", nil, popup)
-      r:SetHeight(ITEM_HEIGHT)
-      r.hover = r:CreateTexture(nil, "BACKGROUND")
-      r.hover:SetAllPoints()
-      r.hover:SetColorTexture(1, 1, 1, 0)
-      r.label = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-      r.label:SetPoint("LEFT", 8, 0)
-      r.label:SetPoint("RIGHT", -8, 0)
-      r.label:SetJustifyH("LEFT")
-      r:SetScript("OnEnter", function(self)
-        if not self.disabled then
-          self.hover:SetColorTexture(1, 1, 1, 0.12)
-        end
-      end)
-      r:SetScript("OnLeave", function(self) self.hover:SetColorTexture(1, 1, 1, 0) end)
+      r = Blazon.Button(popup, ROW)
+      r.label:SetText("") -- the row draws its own left-aligned label
+      r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      r.text:SetPoint("LEFT", 8, 0)
+      r.text:SetPoint("RIGHT", -8, 0)
+      r.text:SetJustifyH("LEFT")
       rows[index] = r
     end
     return r
@@ -76,19 +68,18 @@ function UI.CreateDropdown(parent, width)
     popup:SetSize(width, UI.DropDownListHeight(#options))
     for index, option in ipairs(options) do
       local r = row(index)
-      r:ClearAllPoints()
-      r:SetPoint("TOPLEFT", popup, "TOPLEFT", 2, -2 - (index - 1) * ITEM_HEIGHT)
-      r:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -2, -2 - (index - 1) * ITEM_HEIGHT)
-      r.label:SetText(option.text)
       r.disabled = option.disabled == true
+      -- a disabled entry has no hover highlight
+      r:SetClasses(string.format("absolute left-[2px] right-[2px] top-[%dpx] h-[%dpx] bg-transparent%s",
+        2 + (index - 1) * ITEM_HEIGHT, ITEM_HEIGHT, r.disabled and "" or " hover:bg-white/10"))
+      r.text:SetText(option.text)
       if r.disabled then
-        r.label:SetTextColor(unpack(Theme.DISABLED))
+        r.text:SetTextColor(unpack(Theme.DISABLED))
       elseif option.selected then
-        r.label:SetTextColor(unpack(Theme.GOLD))
+        r.text:SetTextColor(unpack(Theme.GOLD))
       else
-        r.label:SetTextColor(1, 1, 1)
+        r.text:SetTextColor(1, 1, 1)
       end
-      r.hover:SetColorTexture(1, 1, 1, 0)
       r:SetScript("OnClick", function()
         if r.disabled then
           return
